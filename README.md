@@ -1,1 +1,1 @@
-'IU Web Application Development' 
+IU Web Application Development project
