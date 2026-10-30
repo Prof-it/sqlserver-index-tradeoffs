@@ -1,0 +1,127 @@
+-- Create database for TPC-C schema
+CREATE DATABASE ThesisDB_TPCC;
+
+--Create database for TPC-H schema
+CREATE DATABASE ThesisDB_TPCH;
+
+USE ThesisDB_TPCH;
+USE ThesisDB_TPCC;
+
+-- Creating table for index strategy comparison wtih custom queries under OLTP workload
+SELECT *
+INTO orders_test
+FROM orders;
+
+-- Cold cache condition
+CHECKPOINT;
+DBCC DROPCLEANBUFFERS;
+
+-- Point lookup query
+SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
+
+SELECT o_id, o_c_id, o_entry_d, o_ol_cnt
+FROM orders_test
+WHERE o_w_id = 5
+AND o_d_id = 3;
+
+SET STATISTICS IO OFF;
+SET STATISTICS TIME OFF;
+
+-- Range Scan query
+SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
+
+SELECT o_id, o_c_id, o_entry_d, o_ol_cnt
+FROM orders_test
+WHERE o_w_id BETWEEN 3 AND 7;
+
+SET STATISTICS IO OFF;
+SET STATISTICS TIME OFF;
+
+-- Aggregation query
+SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
+
+SELECT o_w_id, o_d_id, 
+       COUNT(*) AS order_count,
+       SUM(o_ol_cnt) AS total_items,
+       AVG(o_ol_cnt) AS avg_items
+FROM orders_test
+GROUP BY o_w_id, o_d_id
+ORDER BY o_w_id, o_d_id;
+
+SET STATISTICS IO OFF;
+SET STATISTICS TIME OFF;
+
+-- Storage cost of heap baseline
+EXEC sp_spaceused 'orders_test';
+
+-- Write overhead query
+-- Ensure no leftover test rows from previous runs
+DELETE FROM dbo.orders_test WHERE o_id BETWEEN 300001 AND 301000;
+
+DECLARE @start DATETIME2(7) = SYSDATETIME();
+DECLARE @i INT = 1;
+
+WHILE @i <= 1000
+BEGIN
+    IF @i % 100 <= 44
+    BEGIN
+        -- INSERT simulating New Order
+        INSERT INTO dbo.orders_test 
+        VALUES (300000 + @i, 
+                (@i % 10) + 1, 
+                (@i % 10) + 1, 
+                (@i % 3000) + 1, 
+                1, 5, 1, GETDATE());
+    END
+    ELSE IF @i % 100 <= 88
+    BEGIN
+        -- UPDATE simulating Payment
+        UPDATE dbo.orders_test
+        SET o_carrier_id = (@i % 10) + 1
+        WHERE o_id = (@i % 300000) + 1
+        AND o_w_id = (@i % 10) + 1
+        AND o_d_id = (@i % 10) + 1;
+    END
+    ELSE
+    BEGIN
+        -- DELETE simulating Delivery
+        DELETE FROM dbo.orders_test
+        WHERE o_id = 300000 + (@i % 44) + 1
+        AND o_w_id = (@i % 10) + 1
+        AND o_d_id = (@i % 10) + 1;
+    END
+    SET @i = @i + 1;
+END
+
+DECLARE @end DATETIME2(7) = SYSDATETIME();
+
+SELECT DATEDIFF(MICROSECOND, @start, @end) / 1000.0 / 1000.0
+AS avg_write_overhead_ms_per_operation;
+
+-- Clean up any remaining test inserts
+DELETE FROM dbo.orders_test WHERE o_id BETWEEN 300001 AND 301000;
+
+-- Create clustered index
+CREATE CLUSTERED INDEX idx_clustered
+ON orders_test(o_id, o_d_id, o_w_id);
+
+-- Drop clustered index
+DROP INDEX idx_clustered ON orders_test;
+
+-- Create non-clustered covering index
+CREATE NONCLUSTERED INDEX idx_nonclustered
+ON orders_test(o_w_id, o_d_id)
+INCLUDE (o_id, o_c_id, o_entry_d, o_ol_cnt);
+
+-- Drop non-clustered index
+DROP INDEX idx_nonclustered ON orders_test;
+
+-- Create columnstore index
+CREATE COLUMNSTORE INDEX idx_columnstore
+ON orders_test(o_id, o_d_id, o_w_id, o_c_id, o_carrier_id, o_ol_cnt, o_all_local, o_entry_d);
+
+-- Drop columnstore index
+DROP INDEX idx_columnstore ON orders_test;
