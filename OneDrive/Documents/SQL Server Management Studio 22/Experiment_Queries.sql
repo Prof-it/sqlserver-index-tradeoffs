@@ -20,10 +20,15 @@ DBCC DROPCLEANBUFFERS;
 SET STATISTICS IO ON;
 SET STATISTICS TIME ON;
 
-SELECT o_id, o_c_id, o_entry_d, o_ol_cnt
+DECLARE @o_id INT, @o_c_id INT, @o_entry_d DATETIME, @o_ol_cnt INT;
+
+SELECT  @o_id = o_id, 
+        @o_c_id = o_c_id, 
+        @o_entry_d = o_entry_d,
+        @o_ol_cnt = o_ol_cnt
 FROM orders_test
-WHERE o_w_id = 5
-AND o_d_id = 3;
+WHERE   o_w_id = 5
+    AND o_d_id = 3;
 
 SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
@@ -32,7 +37,12 @@ SET STATISTICS TIME OFF;
 SET STATISTICS IO ON;
 SET STATISTICS TIME ON;
 
-SELECT o_id, o_c_id, o_entry_d, o_ol_cnt
+DECLARE @r_o_id INT, @r_o_c_id INT, @r_o_entry_d DATETIME, @r_o_ol_cnt INT;
+
+SELECT  @r_o_id = o_id,
+        @r_o_c_id = o_c_id, 
+        @r_o_entry_d = o_entry_d,
+        @r_o_ol_cnt = o_ol_cnt
 FROM orders_test
 WHERE o_w_id BETWEEN 3 AND 7;
 
@@ -43,10 +53,13 @@ SET STATISTICS TIME OFF;
 SET STATISTICS IO ON;
 SET STATISTICS TIME ON;
 
-SELECT o_w_id, o_d_id, 
-       COUNT(*) AS order_count,
-       SUM(o_ol_cnt) AS total_items,
-       AVG(o_ol_cnt) AS avg_items
+DECLARE @a_o_w_id INT, @a_o_d_id INT, @a_order_count INT, @a_total_items INT, @a_avg_items INT;
+
+SELECT  @a_o_w_id = o_w_id,
+        @a_o_d_id = o_d_id, 
+        @a_order_count = COUNT(*),
+        @a_total_items = SUM(o_ol_cnt),
+        @a_avg_items = AVG(o_ol_cnt)
 FROM orders_test
 GROUP BY o_w_id, o_d_id
 ORDER BY o_w_id, o_d_id;
