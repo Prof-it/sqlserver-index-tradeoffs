@@ -118,8 +118,8 @@ AS avg_write_overhead_ms_per_operation;
 DELETE FROM dbo.orders_test WHERE o_id BETWEEN 300001 AND 301000;
 
 -- Create clustered index
-CREATE CLUSTERED INDEX idx_clustered
-ON orders_test(o_id, o_d_id, o_w_id);
+CREATE CLUSTERED INDEX idx_clustered 
+ON orders_test(o_w_id, o_d_id, o_id);
 
 -- Drop clustered index
 DROP INDEX idx_clustered ON orders_test;
@@ -138,3 +138,4 @@ ON orders_test(o_id, o_d_id, o_w_id, o_c_id, o_carrier_id, o_ol_cnt, o_all_local
 
 -- Drop columnstore index
 DROP INDEX idx_columnstore ON orders_test;
+
