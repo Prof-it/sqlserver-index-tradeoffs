@@ -12,6 +12,30 @@ SELECT *
 INTO orders_test
 FROM orders;
 
+-- Creating backup of initial state of table
+-- RUN ONCE ONLY, right after loading. Kept commented out to prevent accidental re-runs.
+--USE master;
+--
+--BACKUP DATABASE ThesisDB_TPCC
+--TO DISK = 'ThesisDB_TPCC_Clean.bak'
+--WITH CHECKSUM;
+
+-- Restore table to initial state and run before testing each strategy and DML run
+USE master;
+
+ALTER DATABASE ThesisDB_TPCC SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+
+RESTORE DATABASE ThesisDB_TPCC
+FROM DISK = 'ThesisDB_TPCC_Clean.bak'
+WITH FILE = 1, REPLACE;
+
+ALTER DATABASE ThesisDB_TPCC SET MULTI_USER;
+
+USE ThesisDB_TPCC;
+
+-- Heap rebuild (heap strategy): compacts the heap before measuring storage
+ALTER TABLE orders_test REBUILD;
+
 -- Cold cache condition
 CHECKPOINT;
 DBCC DROPCLEANBUFFERS;
@@ -138,4 +162,3 @@ ON orders_test(o_id, o_d_id, o_w_id, o_c_id, o_carrier_id, o_ol_cnt, o_all_local
 
 -- Drop columnstore index
 DROP INDEX idx_columnstore ON orders_test;
-
