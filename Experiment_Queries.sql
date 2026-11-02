@@ -4,6 +4,16 @@ CREATE DATABASE ThesisDB_TPCC;
 --Create database for TPC-H schema
 CREATE DATABASE ThesisDB_TPCH;
 
+-- Server configuration (A4). Run once.
+-- max server memory set to 6 GB on an 8 GB machine; MAXDOP (4) and
+-- cost threshold for parallelism (5) left at their existing values.
+
+--EXEC sp_configure 'show advanced options', 1;
+--RECONFIGURE;
+
+--EXEC sp_configure 'max server memory (MB)', 6144;
+--RECONFIGURE;
+
 USE ThesisDB_TPCH;
 USE ThesisDB_TPCC;
 
@@ -39,6 +49,7 @@ ALTER TABLE orders_test REBUILD;
 -- Cold cache condition
 CHECKPOINT;
 DBCC DROPCLEANBUFFERS;
+WAITFOR DELAY '00:00:10';
 
 -- Point lookup query
 SET STATISTICS IO ON;
@@ -90,6 +101,10 @@ ORDER BY o_w_id, o_d_id;
 
 SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
+
+-- Warm-up run (A4): before the 10 measured warm runs, run the point lookup,
+-- range scan and aggregation blocks once more and discard the results.
+-- Warm runs are only valid if they show 0 physical and 0 read-ahead reads.
 
 -- Storage cost of heap baseline
 EXEC sp_spaceused 'orders_test';
@@ -162,3 +177,4 @@ ON orders_test(o_id, o_d_id, o_w_id, o_c_id, o_carrier_id, o_ol_cnt, o_all_local
 
 -- Drop columnstore index
 DROP INDEX idx_columnstore ON orders_test;
+
