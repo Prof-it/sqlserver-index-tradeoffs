@@ -100,12 +100,27 @@ FROM TPCC_nci.sys.indexes WHERE object_id = OBJECT_ID('TPCC_nci.dbo.orders_test'
 UNION ALL
 SELECT 'TPCC_cs', name, type_desc
 FROM TPCC_cs.sys.indexes WHERE object_id = OBJECT_ID('TPCC_cs.dbo.orders_test');
+
+-- Backing up databases for each index
+USE master;
+
+-- Heap backup
+BACKUP DATABASE TPCC_heap TO DISK = 'TPCC_heap_clean.bak' WITH CHECKSUM;
+
+-- Clustered index backup
+BACKUP DATABASE TPCC_ci   TO DISK = 'TPCC_ci_clean.bak'   WITH CHECKSUM;
+
+-- Non-clustered index backup
+BACKUP DATABASE TPCC_nci  TO DISK = 'TPCC_nci_clean.bak'  WITH CHECKSUM;
+
+--Columnstore backup
+BACKUP DATABASE TPCC_cs   TO DISK = 'TPCC_cs_clean.bak'   WITH CHECKSUM;
  */
 
 -- Randomized run order (A5). Generated ONCE; output saved as
 -- results_v2/run_order_tpcc.csv. Re-running produces a different order,
 -- so the saved file is the order actually used.
-WITH rounds AS (
+/*WITH rounds AS (
     SELECT TOP 10 ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS round_no
     FROM sys.objects
 ),
@@ -118,8 +133,9 @@ SELECT r.round_no,
 FROM rounds r
 CROSS JOIN strategies s
 ORDER BY r.round_no, position;
+*/
 
--- Restore ThesisDB_TPCC to its clean state; run before each DML test
+-- Restore ThesisDB_TPCC to its clean state (used for one-off checks)
 USE master;
 
 ALTER DATABASE ThesisDB_TPCC SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
@@ -132,7 +148,7 @@ ALTER DATABASE ThesisDB_TPCC SET MULTI_USER;
 
 USE ThesisDB_TPCC;
 
--- -- Heap rebuild: compacts ThesisDB_TPCC's heap after the restore
+-- Heap rebuild: compacts ThesisDB_TPCC's heap after the restore
 ALTER TABLE orders_test REBUILD;
 
 -- Run procedure (A5): 10 rounds. In each round, run every strategy once,
@@ -208,53 +224,130 @@ SET STATISTICS TIME OFF;
 -- Storage cost: run once in each strategy database and record data and index_size separately
 EXEC sp_spaceused 'orders_test';
 
--- Write overhead (DML) test: runs in ThesisDB_TPCC only, never in the
--- strategy copies, since it modifies data. Restructured in A6.
-USE ThesisDB_TPCC;
+-- DML run procedure (A6): 10 rounds, strategy order from
+-- results_v2/run_order_tpcc.csv. For each strategy in a round:
+--   1. Run its restore section
+--   2. Run batch (a) and record insert_ms_per_operation
+--   3. Run its restore section again
+--   4. Run batch (b) and record mixed_ms_per_operation
+-- After all DML runs, restore all four copies before any read tests.
 
--- Write overhead query
--- Ensure no leftover test rows from previous runs
-DELETE FROM dbo.orders_test WHERE o_id BETWEEN 300001 AND 301000;
+-- Strategy restore (A6): before EACH DML run, run ONLY the section for the
+-- strategy under test. Each restores that copy from its own clean backup.
+-- Heap restore section
+USE master;
 
-DECLARE @start DATETIME2(7) = SYSDATETIME();
-DECLARE @i INT = 1;
+ALTER DATABASE TPCC_heap SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
 
-WHILE @i <= 1000
+RESTORE DATABASE TPCC_heap
+FROM DISK = 'TPCC_heap_clean.bak'
+WITH FILE = 1, REPLACE;
+
+ALTER DATABASE TPCC_heap SET MULTI_USER;
+
+USE TPCC_heap;
+
+-- Clustered index restore section
+USE master;
+
+ALTER DATABASE TPCC_ci SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+
+RESTORE DATABASE TPCC_ci
+FROM DISK = 'TPCC_ci_clean.bak'
+WITH FILE = 1, REPLACE;
+
+ALTER DATABASE TPCC_ci SET MULTI_USER;
+
+USE TPCC_ci;
+
+-- Non-clustered index restore section
+USE master;
+
+ALTER DATABASE TPCC_nci SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+
+RESTORE DATABASE TPCC_nci
+FROM DISK = 'TPCC_nci_clean.bak'
+WITH FILE = 1, REPLACE;
+
+ALTER DATABASE TPCC_nci SET MULTI_USER;
+
+USE TPCC_nci;
+
+-- Columnstore restore section
+USE master;
+
+ALTER DATABASE TPCC_cs SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+
+RESTORE DATABASE TPCC_cs
+FROM DISK = 'TPCC_cs_clean.bak'
+WITH FILE = 1, REPLACE;
+
+ALTER DATABASE TPCC_cs SET MULTI_USER;
+
+USE TPCC_cs;
+
+-- DML test (a), A6: insert-only batch. 1,000 single-row INSERTs.
+-- Measures index maintenance cost: no existing rows need to be found.
+DECLARE @ins_start DATETIME2(7) = SYSDATETIME();
+DECLARE @ins_i INT = 1;
+
+WHILE @ins_i <= 1000
 BEGIN
-    IF @i % 100 <= 44
+        INSERT INTO dbo.orders_test 
+            (o_id, o_d_id, o_w_id, o_c_id, o_carrier_id, o_ol_cnt, o_all_local, o_entry_d)
+        VALUES 
+            (300000 + @ins_i, (@ins_i % 10) + 1, (@ins_i % 10) + 1, (@ins_i % 3000) + 1, 1, 5, 1, GETDATE());
+
+        SET @ins_i = @ins_i + 1;
+END
+
+DECLARE @ins_end DATETIME2(7) = SYSDATETIME();
+
+SELECT DATEDIFF(MICROSECOND, @ins_start, @ins_end) / 1000.0 / 1000.0
+AS insert_ms_per_operation;
+
+-- DML test (b), A6: key-aligned modifications. 1,000 operations:
+-- ~45% INSERT, ~44% UPDATE, ~11% DELETE. UPDATEs and DELETEs look rows up
+-- by key columns, so this includes the cost of finding rows, not only
+-- index maintenance.
+DECLARE @mix_start DATETIME2(7) = SYSDATETIME();
+DECLARE @mix_i INT = 1;
+DECLARE @del_k INT;
+
+WHILE @mix_i <= 1000
+BEGIN
+    IF @mix_i % 100 <= 44
     BEGIN
         -- INSERT simulating New Order
         INSERT INTO dbo.orders_test 
-        VALUES (300000 + @i, 
-                (@i % 10) + 1, 
-                (@i % 10) + 1, 
-                (@i % 3000) + 1, 
-                1, 5, 1, GETDATE());
+            (o_id, o_d_id, o_w_id, o_c_id, o_carrier_id, o_ol_cnt, o_all_local, o_entry_d)
+        VALUES 
+            (300000 + @mix_i, (@mix_i % 10) + 1, (@mix_i % 10) + 1, (@mix_i % 3000) + 1, 1, 5, 1, GETDATE());
     END
-    ELSE IF @i % 100 <= 88
+    ELSE IF @mix_i % 100 <= 88
     BEGIN
         -- UPDATE simulating Payment
         UPDATE dbo.orders_test
-        SET o_carrier_id = (@i % 10) + 1
-        WHERE o_id = (@i % 300000) + 1
-        AND o_w_id = (@i % 10) + 1
-        AND o_d_id = (@i % 10) + 1;
+        SET o_carrier_id = (@mix_i % 10) + 1
+        WHERE o_id = (@mix_i % 300000) + 1
+        AND o_w_id = (@mix_i % 10) + 1
+        AND o_d_id = (@mix_i % 10) + 1;
     END
     ELSE
     BEGIN
-        -- DELETE simulating Delivery
+        -- DELETE simulating Delivery: removes a row inserted earlier in this batch
+        SET @del_k = (@mix_i / 100) * 100 + (@mix_i % 100) - 88;
+
         DELETE FROM dbo.orders_test
-        WHERE o_id = 300000 + (@i % 44) + 1
-        AND o_w_id = (@i % 10) + 1
-        AND o_d_id = (@i % 10) + 1;
+        WHERE o_id   = 300000 + @del_k
+          AND o_w_id = (@del_k % 10) + 1
+          AND o_d_id = (@del_k % 10) + 1;
     END
-    SET @i = @i + 1;
+       SET @mix_i = @mix_i + 1;
 END
 
-DECLARE @end DATETIME2(7) = SYSDATETIME();
+DECLARE @mix_end DATETIME2(7) = SYSDATETIME();
 
-SELECT DATEDIFF(MICROSECOND, @start, @end) / 1000.0 / 1000.0
-AS avg_write_overhead_ms_per_operation;
+SELECT DATEDIFF(MICROSECOND, @mix_start, @mix_end) / 1000.0 / 1000.0
+AS mixed_ms_per_operation;
 
--- Clean up any remaining test inserts
-DELETE FROM dbo.orders_test WHERE o_id BETWEEN 300001 AND 301000;
