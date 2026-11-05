@@ -351,3 +351,258 @@ DECLARE @mix_end DATETIME2(7) = SYSDATETIME();
 SELECT DATEDIFF(MICROSECOND, @mix_start, @mix_end) / 1000.0 / 1000.0
 AS mixed_ms_per_operation;
 
+-- =====================================================================
+-- PART 2: OLAP WORKLOAD (TPC-H, lineitem)
+-- Queries are single-table variants derived from TPC-H Q1, Q3, Q5, Q6,
+-- Q14 and Q18; they read lineitem only.
+-- =====================================================================
+
+-- One-time setup (A3, A5, A6). RUN ONCE ONLY.
+-- Kept commented out to prevent accidental re-runs.
+/*
+-- A3: Foreign keys on lineitem disabled for the whole experiment, so the
+-- DML tests measure index maintenance only (no lookups into other tables).
+-- The read queries use lineitem only, so the foreign keys play no role in them.
+USE ThesisDB_TPCH;
+
+ALTER TABLE dbo.lineitem NOCHECK CONSTRAINT ALL;
+
+SELECT name, is_disabled, is_not_trusted
+FROM sys.foreign_keys
+WHERE parent_object_id = OBJECT_ID('dbo.lineitem');
+
+-- A3: Rebuild the heap to remove empty space left by earlier test runs,
+-- then record the baseline storage
+ALTER TABLE dbo.lineitem REBUILD;
+
+EXEC sp_spaceused 'lineitem';
+
+-- A3: Clean backup of ThesisDB_TPCH
+USE master;
+
+BACKUP DATABASE ThesisDB_TPCH
+TO DISK = 'ThesisDB_TPCH_Clean.bak'
+WITH CHECKSUM;
+
+-- A5: One database copy per strategy, restored from the clean backup
+USE master;
+
+RESTORE DATABASE TPCH_heap
+FROM DISK = 'ThesisDB_TPCH_Clean.bak'
+WITH FILE = 1,
+    MOVE 'ThesisDB_TPCH'     TO 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\TPCH_heap.mdf',
+    MOVE 'ThesisDB_TPCH_log' TO 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\TPCH_heap_log.ldf';
+
+RESTORE DATABASE TPCH_ci
+FROM DISK = 'ThesisDB_TPCH_Clean.bak'
+WITH FILE = 1,
+    MOVE 'ThesisDB_TPCH'     TO 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\TPCH_ci.mdf',
+    MOVE 'ThesisDB_TPCH_log' TO 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\TPCH_ci_log.ldf';
+
+RESTORE DATABASE TPCH_nci
+FROM DISK = 'ThesisDB_TPCH_Clean.bak'
+WITH FILE = 1,
+    MOVE 'ThesisDB_TPCH'     TO 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\TPCH_nci.mdf',
+    MOVE 'ThesisDB_TPCH_log' TO 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\TPCH_nci_log.ldf';
+
+RESTORE DATABASE TPCH_cs
+FROM DISK = 'ThesisDB_TPCH_Clean.bak'
+WITH FILE = 1,
+    MOVE 'ThesisDB_TPCH'     TO 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\TPCH_cs.mdf',
+    MOVE 'ThesisDB_TPCH_log' TO 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\TPCH_cs_log.ldf';
+
+SELECT name FROM sys.databases WHERE name LIKE 'TPCH_%';
+
+-- A5: Build each copy's strategy
+-- Heap: no index (already compact, since the backup was taken after the rebuild)
+USE TPCH_heap;
+
+-- Clustered index on TPC-H's natural key
+USE TPCH_ci;
+CREATE CLUSTERED INDEX idx_clustered
+ON dbo.lineitem(l_orderkey, l_linenumber);
+
+-- Non-clustered covering index
+USE TPCH_nci;
+CREATE NONCLUSTERED INDEX idx_nonclustered
+ON dbo.lineitem(l_shipdate)
+INCLUDE (l_orderkey, l_extendedprice, l_discount, l_quantity,
+         l_returnflag, l_linestatus, l_linenumber);
+
+-- Columnstore index
+USE TPCH_cs;
+CREATE NONCLUSTERED COLUMNSTORE INDEX idx_columnstore
+ON dbo.lineitem
+(l_shipdate, l_orderkey, l_extendedprice, l_discount,
+ l_quantity, l_returnflag, l_linestatus, l_linenumber);
+
+-- A5: Fresh, full-detail statistics for every copy (heap included),
+-- so plan differences come from the indexes, not from sampling
+USE TPCH_heap; UPDATE STATISTICS dbo.lineitem WITH FULLSCAN;
+USE TPCH_ci;   UPDATE STATISTICS dbo.lineitem WITH FULLSCAN;
+USE TPCH_nci;  UPDATE STATISTICS dbo.lineitem WITH FULLSCAN;
+USE TPCH_cs;   UPDATE STATISTICS dbo.lineitem WITH FULLSCAN;
+
+-- A5: Verify every copy
+SELECT 'TPCH_heap' AS db, name, type_desc
+FROM TPCH_heap.sys.indexes WHERE object_id = OBJECT_ID('TPCH_heap.dbo.lineitem')
+UNION ALL
+SELECT 'TPCH_ci', name, type_desc
+FROM TPCH_ci.sys.indexes WHERE object_id = OBJECT_ID('TPCH_ci.dbo.lineitem')
+UNION ALL
+SELECT 'TPCH_nci', name, type_desc
+FROM TPCH_nci.sys.indexes WHERE object_id = OBJECT_ID('TPCH_nci.dbo.lineitem')
+UNION ALL
+SELECT 'TPCH_cs', name, type_desc
+FROM TPCH_cs.sys.indexes WHERE object_id = OBJECT_ID('TPCH_cs.dbo.lineitem');
+
+-- A6: Back up each strategy copy with its index built
+USE master;
+
+BACKUP DATABASE TPCH_heap TO DISK = 'TPCH_heap_clean.bak' WITH CHECKSUM;
+BACKUP DATABASE TPCH_ci   TO DISK = 'TPCH_ci_clean.bak'   WITH CHECKSUM;
+BACKUP DATABASE TPCH_nci  TO DISK = 'TPCH_nci_clean.bak'  WITH CHECKSUM;
+BACKUP DATABASE TPCH_cs   TO DISK = 'TPCH_cs_clean.bak'   WITH CHECKSUM;
+
+-- A5: Randomized run order. Generated ONCE; output saved as
+-- results_v2/run_order_tpch.csv. Re-running produces a different order,
+-- so the saved file is the order actually used.
+WITH rounds AS (
+    SELECT TOP 10 ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS round_no
+    FROM sys.objects
+),
+strategies AS (
+    SELECT strategy FROM (VALUES ('heap'), ('ci'), ('nci'), ('cs')) AS s(strategy)
+)
+SELECT r.round_no,
+       ROW_NUMBER() OVER (PARTITION BY r.round_no ORDER BY NEWID()) AS position,
+       s.strategy
+FROM rounds r
+CROSS JOIN strategies s
+ORDER BY r.round_no, position;
+*/
+
+-- Restore ThesisDB_TPCH to its clean state (used for one-off checks)
+USE master;
+
+ALTER DATABASE ThesisDB_TPCH SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+
+RESTORE DATABASE ThesisDB_TPCH
+FROM DISK = 'ThesisDB_TPCH_Clean.bak'
+WITH FILE = 1, REPLACE;
+
+ALTER DATABASE ThesisDB_TPCH SET MULTI_USER;
+
+USE ThesisDB_TPCH;
+
+-- Run procedure (A5): 10 rounds. In each round, run every strategy once,
+-- in the order given by results_v2/run_order_tpch.csv. For each strategy:
+--   1. USE the strategy's database
+--   2. Cold: cold cache block, then Q6, Q14, Q3, Q5, Q1, Q18 (record)
+--   3. Warm-up: run the six queries once more (discard)
+--   4. Warm: run the six queries again (record; must show 0 physical/read-ahead)
+
+-- Strategy under test (A5): TPCH_heap | TPCH_ci | TPCH_nci | TPCH_cs
+USE TPCH_heap;
+
+-- Cold cache condition
+CHECKPOINT;
+DBCC DROPCLEANBUFFERS;
+WAITFOR DELAY '00:00:10';
+
+-- Q6 (Range scan: one year of shipments, with discount and quantity filters)
+SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
+
+SELECT SUM(l_extendedprice * l_discount) AS revenue
+FROM dbo.lineitem
+WHERE l_shipdate >= '1994-01-01'
+AND l_shipdate < '1995-01-01'
+AND l_discount BETWEEN 0.05 AND 0.07
+AND l_quantity < 24;
+
+SET STATISTICS IO OFF;
+SET STATISTICS TIME OFF;
+
+-- Q14 (Narrow range scan: one month of shipments)
+SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
+
+SELECT 100.00 * SUM(CASE 
+    WHEN l_linestatus = 'F' 
+    THEN l_extendedprice * (1 - l_discount) 
+    ELSE 0 END) / SUM(l_extendedprice * (1 - l_discount)) AS promo_revenue
+FROM dbo.lineitem
+WHERE l_shipdate >= '1995-09-01'
+AND l_shipdate < '1995-10-01';
+
+SET STATISTICS IO OFF;
+SET STATISTICS TIME OFF;
+
+-- Q3 (Range Scan)
+SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
+
+SELECT l_orderkey,
+       SUM(l_extendedprice * (1 - l_discount)) AS revenue,
+       l_shipdate
+FROM dbo.lineitem
+WHERE l_shipdate > '1995-03-15'
+GROUP BY l_orderkey, l_shipdate
+ORDER BY revenue DESC;
+
+SET STATISTICS IO OFF;
+SET STATISTICS TIME OFF;
+
+-- Q5 (Range Scan)
+SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
+
+SELECT l_returnflag,
+       SUM(l_extendedprice * (1 - l_discount)) AS revenue
+FROM dbo.lineitem
+WHERE l_discount BETWEEN 0.02 AND 0.09
+GROUP BY l_returnflag
+ORDER BY l_returnflag;
+
+SET STATISTICS IO OFF;
+SET STATISTICS TIME OFF;
+
+-- Q1 (Aggregation)
+SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
+
+SELECT l_returnflag,
+       l_linestatus,
+       SUM(l_quantity) AS sum_qty,
+       SUM(l_extendedprice) AS sum_base_price,
+       SUM(l_extendedprice * (1 - l_discount)) AS sum_disc_price,
+       COUNT(*) AS count_order
+FROM dbo.lineitem
+WHERE l_shipdate <= '1998-09-02'
+GROUP BY l_returnflag, l_linestatus
+ORDER BY l_returnflag, l_linestatus;
+
+SET STATISTICS IO OFF;
+SET STATISTICS TIME OFF;
+
+-- Q18 (Aggregation)
+SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
+
+SELECT l_orderkey,
+       SUM(l_quantity) AS sum_qty
+FROM dbo.lineitem
+GROUP BY l_orderkey
+HAVING SUM(l_quantity) > 300
+ORDER BY sum_qty DESC;
+
+SET STATISTICS IO OFF;
+SET STATISTICS TIME OFF;
+
+-- Warm-up run (A4): before each warm measurement, run the six queries
+-- once more and discard the results.
+-- Warm runs are only valid if they show 0 physical and 0 read-ahead reads.
+
+-- Storage cost: run once in each strategy database and record data and index_size separately
+EXEC sp_spaceused 'lineitem';
