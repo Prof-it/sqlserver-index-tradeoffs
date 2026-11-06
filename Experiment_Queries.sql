@@ -499,7 +499,7 @@ USE ThesisDB_TPCH;
 -- in the order given by results_v2/run_order_tpch.csv. For each strategy:
 --   1. USE the strategy's database
 --   2. Cold: cold cache block, then Q6, Q14, Q3, Q5, Q1, Q18 (record)
---   3. Warm-up: run the six queries once more (discard)
+--   3. Warm-up: run the six queries three more times (discard)
 --   4. Warm: run the six queries again (record; must show 0 physical/read-ahead)
 -- Before starting: close all other programs and check that Windows has
 -- well over 2 GB available (sys.dm_os_sys_memory). On this 8 GB machine,
@@ -625,3 +625,165 @@ SET STATISTICS TIME OFF;
 
 -- Storage cost: run once in each strategy database and record data and index_size separately
 EXEC sp_spaceused 'lineitem';
+
+-- DML run procedure (A6): 10 rounds, strategy order from
+-- results_v2/run_order_tpch.csv. For each strategy in a round:
+--   1. Run its restore section
+--   2. Run batch (a) and record insert_ms_per_operation
+--   3. Run its restore section again
+--   4. Run batch (b) and record mixed_ms_per_operation
+-- After all DML runs, restore all four copies before any read tests.
+-- Note: batch (b) on TPCH_heap takes several minutes, since each UPDATE
+-- and DELETE scans lineitem to find its row.
+
+-- Strategy restore (A6): before EACH DML run, run ONLY the section for the
+-- strategy under test. Each restores that copy from its own clean backup.
+-- Heap restore section
+USE master;
+ALTER DATABASE TPCH_heap SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+RESTORE DATABASE TPCH_heap FROM DISK = 'TPCH_heap_clean.bak' WITH FILE = 1, REPLACE;
+ALTER DATABASE TPCH_heap SET MULTI_USER;
+USE TPCH_heap;
+
+-- Clustered index restore section
+USE master;
+ALTER DATABASE TPCH_ci SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+RESTORE DATABASE TPCH_ci FROM DISK = 'TPCH_ci_clean.bak' WITH FILE = 1, REPLACE;
+ALTER DATABASE TPCH_ci SET MULTI_USER;
+USE TPCH_ci;
+
+-- Non-clustered index restore section
+USE master;
+ALTER DATABASE TPCH_nci SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+RESTORE DATABASE TPCH_nci FROM DISK = 'TPCH_nci_clean.bak' WITH FILE = 1, REPLACE;
+ALTER DATABASE TPCH_nci SET MULTI_USER;
+USE TPCH_nci;
+
+-- Columnstore restore section
+USE master;
+ALTER DATABASE TPCH_cs SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+RESTORE DATABASE TPCH_cs FROM DISK = 'TPCH_cs_clean.bak' WITH FILE = 1, REPLACE;
+ALTER DATABASE TPCH_cs SET MULTI_USER;
+USE TPCH_cs;
+
+-- DML test (a), A6: insert-only batch on lineitem. 1,000 single-row INSERTs.
+-- Measures index maintenance cost: no existing rows need to be found.
+-- New rows use order keys 6000001-6001000, above all existing keys.
+DECLARE @lins_start DATETIME2(7) = SYSDATETIME();
+DECLARE @lins_i INT = 1;
+
+WHILE @lins_i <= 1000
+BEGIN
+    INSERT INTO dbo.lineitem
+        (l_shipdate, l_orderkey, l_discount, l_extendedprice, l_suppkey,
+         l_quantity, l_returnflag, l_partkey, l_linestatus, l_tax,
+         l_commitdate, l_receiptdate, l_shipmode, l_linenumber,
+         l_shipinstruct, l_comment)
+    VALUES
+        (DATEADD(day, @lins_i % 365, '1996-01-01'),
+         6000000 + @lins_i,
+         0.05 + (@lins_i % 5) * 0.01,
+         1000.00 + @lins_i,
+         (@lins_i % 9999) + 1,
+         (@lins_i % 50) + 1,
+         'N',
+         (@lins_i % 199999) + 1,
+         'O',
+         0.08,
+         DATEADD(day, (@lins_i % 365) + 30, '1996-01-01'),
+         DATEADD(day, (@lins_i % 365) + 60, '1996-01-01'),
+         'SHIP',
+         1,
+         'DELIVER IN PERSON',
+         'test comment');
+
+    SET @lins_i = @lins_i + 1;
+END
+
+DECLARE @lins_end DATETIME2(7) = SYSDATETIME();
+
+SELECT DATEDIFF(MICROSECOND, @lins_start, @lins_end) / 1000.0 / 1000.0
+AS insert_ms_per_operation;
+
+-- DML test (b), A6: key-aligned modifications on lineitem. 1,000 operations:
+-- 450 INSERTs, 440 UPDATEs, 110 DELETEs. UPDATEs and DELETEs look rows up
+-- by (l_orderkey, l_linenumber), so this includes the cost of finding rows,
+-- not only index maintenance.
+-- UPDATEs target 440 existing order keys, spread evenly over all orders.
+-- DELETEs remove rows inserted earlier in the same batch.
+
+-- Preparation (not timed): 440 existing order keys
+DECLARE @upd_keys TABLE (n INT PRIMARY KEY, orderkey BIGINT);
+
+INSERT INTO @upd_keys (n, orderkey)
+SELECT ROW_NUMBER() OVER (ORDER BY o_orderkey), o_orderkey
+FROM (
+    SELECT o_orderkey,
+           ROW_NUMBER() OVER (ORDER BY o_orderkey) AS rn
+    FROM dbo.orders
+) AS t
+WHERE rn % 3400 = 0
+  AND rn <= 440 * 3400;
+
+DECLARE @upd_n INT = 0, @upd_key BIGINT, @ldel_k INT;
+
+-- Timed part
+DECLARE @lmix_start DATETIME2(7) = SYSDATETIME();
+DECLARE @lmix_i INT = 1;
+
+WHILE @lmix_i <= 1000
+BEGIN
+    IF @lmix_i % 100 <= 44
+    BEGIN
+        -- INSERT simulating a new line item
+        INSERT INTO dbo.lineitem
+            (l_shipdate, l_orderkey, l_discount, l_extendedprice, l_suppkey,
+             l_quantity, l_returnflag, l_partkey, l_linestatus, l_tax,
+             l_commitdate, l_receiptdate, l_shipmode, l_linenumber,
+             l_shipinstruct, l_comment)
+        VALUES
+            (DATEADD(day, @lmix_i % 365, '1996-01-01'),
+             6000000 + @lmix_i,
+             0.05 + (@lmix_i % 5) * 0.01,
+             1000.00 + @lmix_i,
+             (@lmix_i % 9999) + 1,
+             (@lmix_i % 50) + 1,
+             'N',
+             (@lmix_i % 199999) + 1,
+             'O',
+             0.08,
+             DATEADD(day, (@lmix_i % 365) + 30, '1996-01-01'),
+             DATEADD(day, (@lmix_i % 365) + 60, '1996-01-01'),
+             'SHIP',
+             1,
+             'DELIVER IN PERSON',
+             'test comment');
+    END
+    ELSE IF @lmix_i % 100 <= 88
+    BEGIN
+        -- UPDATE simulating an order modification: next key from the list
+        SET @upd_n = @upd_n + 1;
+        SELECT @upd_key = orderkey FROM @upd_keys WHERE n = @upd_n;
+
+        UPDATE dbo.lineitem
+        SET l_discount = 0.05 + (@lmix_i % 5) * 0.01
+        WHERE l_orderkey = @upd_key
+          AND l_linenumber = 1;
+    END
+    ELSE
+    BEGIN
+        -- DELETE simulating line item removal: a row inserted earlier in this batch
+        SET @ldel_k = (@lmix_i / 100) * 100 + (@lmix_i % 100) - 88;
+
+        DELETE FROM dbo.lineitem
+        WHERE l_orderkey = 6000000 + @ldel_k
+          AND l_linenumber = 1;
+    END
+
+    SET @lmix_i = @lmix_i + 1;
+END
+
+DECLARE @lmix_end DATETIME2(7) = SYSDATETIME();
+
+SELECT DATEDIFF(MICROSECOND, @lmix_start, @lmix_end) / 1000.0 / 1000.0
+AS mixed_ms_per_operation;
