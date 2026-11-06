@@ -482,6 +482,25 @@ CROSS JOIN strategies s
 ORDER BY r.round_no, position;
 */
 
+-- A8: indexes on the other TPC-H tables (output: results_v2/other_tables_indexes.csv)
+USE TPCH_heap;
+
+SELECT t.name        AS table_name,
+       i.name        AS index_name,
+       i.type_desc   AS index_type,
+       i.is_primary_key,
+       STRING_AGG(c.name, ', ') WITHIN GROUP (ORDER BY ic.key_ordinal) AS key_columns
+FROM sys.tables t
+JOIN sys.indexes i        ON i.object_id = t.object_id
+LEFT JOIN sys.index_columns ic ON ic.object_id = i.object_id
+                              AND ic.index_id = i.index_id
+                              AND ic.is_included_column = 0
+LEFT JOIN sys.columns c   ON c.object_id = ic.object_id
+                         AND c.column_id = ic.column_id
+WHERE t.name <> 'lineitem'
+GROUP BY t.name, i.index_id, i.name, i.type_desc, i.is_primary_key
+ORDER BY t.name, i.index_id;
+
 -- Restore ThesisDB_TPCH to its clean state (used for one-off checks)
 USE master;
 
@@ -562,6 +581,12 @@ ORDER BY SUM(l_extendedprice * (1 - l_discount)) DESC;
 
 SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
+
+-- A8 (do on measurement day): in TPCH_heap, with Ctrl+M (Include Actual
+-- Execution Plan) on, run Q3 four times. On the fourth run, check the Sort
+-- and Hash Match operators for spill warnings, and note GrantedMemory and
+-- MaxUsedMemory from the SELECT operator's MemoryGrantInfo. Save the plan
+-- as results_v2/plans/q3_heap.sqlplan.
 
 -- Q5 (Range Scan)
 SET STATISTICS IO ON;

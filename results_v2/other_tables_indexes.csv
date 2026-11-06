@@ -1,0 +1,12 @@
+﻿table_name,index_name,index_type,is_primary_key,key_columns
+customer,customer_pk,CLUSTERED,1,c_custkey
+nation,nation_pk,CLUSTERED,1,n_nationkey
+nation,n_regionkey_ind,NONCLUSTERED,0,n_regionkey
+orders,o_orderdate_ind,CLUSTERED,0,o_orderdate
+orders,orders_pk,NONCLUSTERED,1,o_orderkey
+part,part_pk,CLUSTERED,1,p_partkey
+partsupp,partsupp_pk,CLUSTERED,1,"ps_partkey, ps_suppkey"
+partsupp,ps_suppkey_ind,NONCLUSTERED,0,ps_suppkey
+region,region_pk,CLUSTERED,1,r_regionkey
+supplier,supplier_pk,CLUSTERED,1,s_suppkey
+supplier,s_nationkey_ind,NONCLUSTERED,0,s_nationkey
