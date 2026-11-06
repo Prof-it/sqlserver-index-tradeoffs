@@ -787,3 +787,140 @@ DECLARE @lmix_end DATETIME2(7) = SYSDATETIME();
 
 SELECT DATEDIFF(MICROSECOND, @lmix_start, @lmix_end) / 1000.0 / 1000.0
 AS mixed_ms_per_operation;
+
+-- =====================================================================
+-- Mixed workload (A7): 10 loops. Each loop runs 8 DML operations
+-- (4 INSERT, 3 UPDATE, 1 DELETE) followed by Q6 and Q1. DML, Q6 and Q1
+-- are each timed separately; results are returned as one table at the end.
+--
+-- Run procedure: for each strategy, in the order of round 1 of
+-- results_v2/run_order_tpch.csv:
+--   1. Run the strategy's restore section (from A6)
+--   2. Run the cold cache block
+--   3. Run this mixed workload block and save its result table
+-- Loop 1 starts from a cold cache.
+-- =====================================================================
+SET NOCOUNT ON;
+
+-- Preparation (not timed): 30 existing order keys for the UPDATEs
+-- (10 loops x 3 UPDATEs), spread evenly over all orders
+DECLARE @mx_keys TABLE (n INT PRIMARY KEY, orderkey BIGINT);
+
+INSERT INTO @mx_keys (n, orderkey)
+SELECT ROW_NUMBER() OVER (ORDER BY o_orderkey), o_orderkey
+FROM (
+    SELECT o_orderkey, ROW_NUMBER() OVER (ORDER BY o_orderkey) AS rn
+    FROM dbo.orders
+) AS t
+WHERE rn % 50000 = 0
+  AND rn <= 30 * 50000;
+
+-- Results of each loop
+DECLARE @mx_results TABLE (
+    loop_no         INT,
+    dml_ms_per_op   DECIMAL(10,3),
+    q6_ms           DECIMAL(10,3),
+    q1_ms           DECIMAL(10,3)
+);
+
+DECLARE @mx_loop INT = 1, @mx_dml INT, @mx_upd_n INT = 0, @mx_upd_key BIGINT,
+        @mx_t0 DATETIME2(7), @mx_t1 DATETIME2(7), @mx_t2 DATETIME2(7), @mx_t3 DATETIME2(7);
+
+-- Variables for Q6 and Q1 results (A1: assigned, not returned)
+DECLARE @mx_q6_revenue DECIMAL(38,6);
+DECLARE @mx_q1_returnflag CHAR(1), @mx_q1_linestatus CHAR(1),
+        @mx_q1_sum_qty BIGINT, @mx_q1_sum_base_price DECIMAL(38,6),
+        @mx_q1_sum_disc_price DECIMAL(38,6), @mx_q1_count_order INT;
+
+WHILE @mx_loop <= 10
+BEGIN
+    -- === 8 DML operations (timed) ===
+    SET @mx_t0 = SYSDATETIME();
+    SET @mx_dml = 1;
+
+    WHILE @mx_dml <= 8
+    BEGIN
+        IF @mx_dml <= 4
+        BEGIN
+            -- INSERT: new line item with order key 6000000 + loop*100 + dml
+            INSERT INTO dbo.lineitem
+                (l_shipdate, l_orderkey, l_discount, l_extendedprice, l_suppkey,
+                 l_quantity, l_returnflag, l_partkey, l_linestatus, l_tax,
+                 l_commitdate, l_receiptdate, l_shipmode, l_linenumber,
+                 l_shipinstruct, l_comment)
+            VALUES
+                (DATEADD(day, (@mx_loop * @mx_dml) % 365, '1996-01-01'),
+                 6000000 + (@mx_loop * 100) + @mx_dml,
+                 0.05 + (@mx_dml % 5) * 0.01,
+                 1000.00 + @mx_dml,
+                 (@mx_dml % 9999) + 1,
+                 (@mx_dml % 50) + 1,
+                 'N',
+                 (@mx_dml % 199999) + 1,
+                 'O',
+                 0.08,
+                 DATEADD(day, (@mx_loop * @mx_dml) % 365 + 30, '1996-01-01'),
+                 DATEADD(day, (@mx_loop * @mx_dml) % 365 + 60, '1996-01-01'),
+                 'SHIP', 1, 'DELIVER IN PERSON', 'mixed_test');
+        END
+        ELSE IF @mx_dml <= 7
+        BEGIN
+            -- UPDATE: next existing order key from the list
+            SET @mx_upd_n = @mx_upd_n + 1;
+            SELECT @mx_upd_key = orderkey FROM @mx_keys WHERE n = @mx_upd_n;
+
+            UPDATE dbo.lineitem
+            SET l_discount = 0.05 + (@mx_dml % 5) * 0.01
+            WHERE l_orderkey = @mx_upd_key
+              AND l_linenumber = 1;
+        END
+        ELSE
+        BEGIN
+            -- DELETE: the first row inserted in this loop
+            DELETE FROM dbo.lineitem
+            WHERE l_orderkey = 6000000 + (@mx_loop * 100) + 1
+              AND l_linenumber = 1;
+        END
+
+        SET @mx_dml = @mx_dml + 1;
+    END
+
+    SET @mx_t1 = SYSDATETIME();
+
+    -- === Q6 (timed) ===
+    SELECT @mx_q6_revenue = SUM(l_extendedprice * l_discount)
+    FROM dbo.lineitem
+    WHERE l_shipdate >= '1994-01-01'
+    AND l_shipdate < '1995-01-01'
+    AND l_discount BETWEEN 0.05 AND 0.07
+    AND l_quantity < 24;
+
+    SET @mx_t2 = SYSDATETIME();
+
+    -- === Q1 (timed) ===
+    SELECT @mx_q1_returnflag     = l_returnflag,
+           @mx_q1_linestatus     = l_linestatus,
+           @mx_q1_sum_qty        = SUM(l_quantity),
+           @mx_q1_sum_base_price = SUM(l_extendedprice),
+           @mx_q1_sum_disc_price = SUM(l_extendedprice * (1 - l_discount)),
+           @mx_q1_count_order    = COUNT(*)
+    FROM dbo.lineitem
+    WHERE l_shipdate <= '1998-09-02'
+    GROUP BY l_returnflag, l_linestatus
+    ORDER BY l_returnflag, l_linestatus;
+
+    SET @mx_t3 = SYSDATETIME();
+
+    -- Store this loop's timings
+    INSERT INTO @mx_results (loop_no, dml_ms_per_op, q6_ms, q1_ms)
+    VALUES (@mx_loop,
+            DATEDIFF(MICROSECOND, @mx_t0, @mx_t1) / 1000.0 / 8,
+            DATEDIFF(MICROSECOND, @mx_t1, @mx_t2) / 1000.0,
+            DATEDIFF(MICROSECOND, @mx_t2, @mx_t3) / 1000.0);
+
+    SET @mx_loop = @mx_loop + 1;
+END
+
+SELECT * FROM @mx_results ORDER BY loop_no;
+
+SET NOCOUNT OFF;
