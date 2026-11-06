@@ -501,6 +501,9 @@ USE ThesisDB_TPCH;
 --   2. Cold: cold cache block, then Q6, Q14, Q3, Q5, Q1, Q18 (record)
 --   3. Warm-up: run the six queries once more (discard)
 --   4. Warm: run the six queries again (record; must show 0 physical/read-ahead)
+-- Before starting: close all other programs and check that Windows has
+-- well over 2 GB available (sys.dm_os_sys_memory). On this 8 GB machine,
+-- other programs can stop SQL Server from holding lineitem in memory.
 
 -- Strategy under test (A5): TPCH_heap | TPCH_ci | TPCH_nci | TPCH_cs
 USE TPCH_heap;
@@ -514,7 +517,9 @@ WAITFOR DELAY '00:00:10';
 SET STATISTICS IO ON;
 SET STATISTICS TIME ON;
 
-SELECT SUM(l_extendedprice * l_discount) AS revenue
+DECLARE @q6_revenue DECIMAL(38,6);
+
+SELECT @q6_revenue = SUM(l_extendedprice * l_discount)
 FROM dbo.lineitem
 WHERE l_shipdate >= '1994-01-01'
 AND l_shipdate < '1995-01-01'
@@ -528,10 +533,12 @@ SET STATISTICS TIME OFF;
 SET STATISTICS IO ON;
 SET STATISTICS TIME ON;
 
-SELECT 100.00 * SUM(CASE 
+DECLARE @q14_promo_revenue DECIMAL(38,6);
+
+SELECT @q14_promo_revenue = 100.00 * SUM(CASE 
     WHEN l_linestatus = 'F' 
     THEN l_extendedprice * (1 - l_discount) 
-    ELSE 0 END) / SUM(l_extendedprice * (1 - l_discount)) AS promo_revenue
+    ELSE 0 END) / SUM(l_extendedprice * (1 - l_discount))
 FROM dbo.lineitem
 WHERE l_shipdate >= '1995-09-01'
 AND l_shipdate < '1995-10-01';
@@ -543,13 +550,15 @@ SET STATISTICS TIME OFF;
 SET STATISTICS IO ON;
 SET STATISTICS TIME ON;
 
-SELECT l_orderkey,
-       SUM(l_extendedprice * (1 - l_discount)) AS revenue,
-       l_shipdate
+DECLARE @q3_orderkey BIGINT, @q3_revenue DECIMAL(38,6), @q3_shipdate DATE;
+
+SELECT @q3_orderkey = l_orderkey,
+       @q3_revenue  = SUM(l_extendedprice * (1 - l_discount)),
+       @q3_shipdate = l_shipdate
 FROM dbo.lineitem
 WHERE l_shipdate > '1995-03-15'
 GROUP BY l_orderkey, l_shipdate
-ORDER BY revenue DESC;
+ORDER BY SUM(l_extendedprice * (1 - l_discount)) DESC;
 
 SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
@@ -558,8 +567,10 @@ SET STATISTICS TIME OFF;
 SET STATISTICS IO ON;
 SET STATISTICS TIME ON;
 
-SELECT l_returnflag,
-       SUM(l_extendedprice * (1 - l_discount)) AS revenue
+DECLARE @q5_returnflag CHAR(1), @q5_revenue DECIMAL(38,6);
+
+SELECT @q5_returnflag = l_returnflag,
+       @q5_revenue    = SUM(l_extendedprice * (1 - l_discount))
 FROM dbo.lineitem
 WHERE l_discount BETWEEN 0.02 AND 0.09
 GROUP BY l_returnflag
@@ -572,12 +583,16 @@ SET STATISTICS TIME OFF;
 SET STATISTICS IO ON;
 SET STATISTICS TIME ON;
 
-SELECT l_returnflag,
-       l_linestatus,
-       SUM(l_quantity) AS sum_qty,
-       SUM(l_extendedprice) AS sum_base_price,
-       SUM(l_extendedprice * (1 - l_discount)) AS sum_disc_price,
-       COUNT(*) AS count_order
+DECLARE @q1_returnflag CHAR(1), @q1_linestatus CHAR(1),
+        @q1_sum_qty BIGINT, @q1_sum_base_price DECIMAL(38,6),
+        @q1_sum_disc_price DECIMAL(38,6), @q1_count_order INT;
+
+SELECT @q1_returnflag     = l_returnflag,
+       @q1_linestatus     = l_linestatus,
+       @q1_sum_qty        = SUM(l_quantity),
+       @q1_sum_base_price = SUM(l_extendedprice),
+       @q1_sum_disc_price = SUM(l_extendedprice * (1 - l_discount)),
+       @q1_count_order    = COUNT(*)
 FROM dbo.lineitem
 WHERE l_shipdate <= '1998-09-02'
 GROUP BY l_returnflag, l_linestatus
@@ -590,19 +605,23 @@ SET STATISTICS TIME OFF;
 SET STATISTICS IO ON;
 SET STATISTICS TIME ON;
 
-SELECT l_orderkey,
-       SUM(l_quantity) AS sum_qty
+DECLARE @q18_orderkey BIGINT, @q18_sum_qty BIGINT;
+
+SELECT @q18_orderkey = l_orderkey,
+       @q18_sum_qty  = SUM(l_quantity)
 FROM dbo.lineitem
 GROUP BY l_orderkey
 HAVING SUM(l_quantity) > 300
-ORDER BY sum_qty DESC;
+ORDER BY SUM(l_quantity) DESC;
 
 SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
 
--- Warm-up run (A4): before each warm measurement, run the six queries
--- once more and discard the results.
--- Warm runs are only valid if they show 0 physical and 0 read-ahead reads.
+-- Warm-up (A4): before each warm measurement, run the six queries three
+-- times and discard the results (Q3 needs three runs before lineitem is
+-- fully in memory; the same count is used for all queries and strategies).
+-- Warm runs are only valid if lineitem shows 0 physical and 0 read-ahead
+-- reads. Worktable/Workfile reads are tempdb spill files, not cache misses.
 
 -- Storage cost: run once in each strategy database and record data and index_size separately
 EXEC sp_spaceused 'lineitem';
