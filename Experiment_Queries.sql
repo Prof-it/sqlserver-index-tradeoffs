@@ -642,6 +642,34 @@ ORDER BY SUM(l_quantity) DESC;
 SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
 
+-- Q18 with MAXDOP 1 (A9): identical to Q18, but forced to run on one CPU.
+-- Run in TPCH_heap only, to test whether the heap's advantage over TPCH_ci
+-- on Q18 comes from parallelism.
+SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
+
+DECLARE @q18m_orderkey BIGINT, @q18m_sum_qty BIGINT;
+
+SELECT @q18m_orderkey = l_orderkey,
+       @q18m_sum_qty  = SUM(l_quantity)
+FROM dbo.lineitem
+GROUP BY l_orderkey
+HAVING SUM(l_quantity) > 300
+ORDER BY SUM(l_quantity) DESC
+OPTION (MAXDOP 1);
+
+SET STATISTICS IO OFF;
+SET STATISTICS TIME OFF;
+
+-- A9 (do on measurement day):
+--   1. With Ctrl+M on, run Q18 in TPCH_heap and in TPCH_ci (after warm-up).
+--      Save the plans as results_v2/plans/q18_heap.sqlplan and q18_ci.sqlplan.
+--   2. In each plan, right-click the SELECT operator -> Properties. Note
+--      whether the plan is parallel (Parallelism operators, "DegreeOfParallelism")
+--      and whether a NonParallelPlanReason property appears, and its value.
+--   3. In TPCH_heap, after the warm-up, run the MAXDOP 1 block above 10 times
+--      and record its elapsed time; compare with Q18 on TPCH_ci.
+
 -- Warm-up (A4): before each warm measurement, run the six queries three
 -- times and discard the results (Q3 needs three runs before lineitem is
 -- fully in memory; the same count is used for all queries and strategies).
@@ -949,3 +977,30 @@ END
 SELECT * FROM @mx_results ORDER BY loop_no;
 
 SET NOCOUNT OFF;
+
+-- A10: test environment (output: results_v2/environment.csv)
+SELECT 'SQL Server version' COLLATE DATABASE_DEFAULT AS setting,
+       CAST(SERVERPROPERTY('ProductVersion') AS NVARCHAR(200)) COLLATE DATABASE_DEFAULT AS value
+UNION ALL SELECT 'SQL Server edition',
+       CAST(SERVERPROPERTY('Edition') AS NVARCHAR(200)) COLLATE DATABASE_DEFAULT
+UNION ALL SELECT 'Operating system',
+       (host_distribution + ' ' + host_release) COLLATE DATABASE_DEFAULT
+       FROM sys.dm_os_host_info
+UNION ALL SELECT 'Logical CPUs',
+       CAST(cpu_count AS NVARCHAR(200)) COLLATE DATABASE_DEFAULT
+       FROM sys.dm_os_sys_info
+UNION ALL SELECT 'Physical memory (MB)',
+       CAST(physical_memory_kb / 1024 AS NVARCHAR(200)) COLLATE DATABASE_DEFAULT
+       FROM sys.dm_os_sys_info
+UNION ALL SELECT name COLLATE DATABASE_DEFAULT,
+       CAST(value_in_use AS NVARCHAR(200)) COLLATE DATABASE_DEFAULT
+       FROM sys.configurations
+       WHERE name IN ('max server memory (MB)',
+                      'max degree of parallelism',
+                      'cost threshold for parallelism')
+UNION ALL SELECT ('Compatibility level (' + name + ')') COLLATE DATABASE_DEFAULT,
+       CAST(compatibility_level AS NVARCHAR(200)) COLLATE DATABASE_DEFAULT
+       FROM sys.databases WHERE name IN ('TPCC_heap', 'TPCH_heap')
+UNION ALL SELECT ('Recovery model (' + name + ')') COLLATE DATABASE_DEFAULT,
+       recovery_model_desc COLLATE DATABASE_DEFAULT
+       FROM sys.databases WHERE name IN ('TPCC_heap', 'TPCH_heap');

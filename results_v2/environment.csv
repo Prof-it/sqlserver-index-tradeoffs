@@ -1,0 +1,13 @@
+﻿setting,value
+SQL Server version,17.0.1000.7
+SQL Server edition,Standard Developer Edition (64-bit)
+Operating system,Windows 10 Pro 10.0
+Logical CPUs,4
+Physical memory (MB),8071
+cost threshold for parallelism,5
+max degree of parallelism,4
+max server memory (MB),6144
+Compatibility level (TPCC_heap),170
+Compatibility level (TPCH_heap),170
+Recovery model (TPCC_heap),FULL
+Recovery model (TPCH_heap),FULL
