@@ -396,6 +396,7 @@ GO
 USE BenchResults;
 GO
 
+/*
 ALTER TABLE dbo.results ADD op_count INT NULL;   -- statements executed (DML: should be 1000)
 GO
 
@@ -511,6 +512,7 @@ BEGIN
     SET @lmix_i = @lmix_i + 1;
 END');
 GO
+*/
 
 -- Restore one strategy copy from its own clean backup (A6)
 CREATE OR ALTER PROCEDURE dbo.usp_restore
@@ -549,68 +551,6 @@ BEGIN
 END
 CLOSE c; DEALLOCATE c;';
     EXEC sys.sp_executesql @sql;
-END
-GO
-
--- Run one DML batch and record the summed cost of its INSERT, UPDATE
--- and DELETE statements (microsecond precision, from query statistics)
-CREATE OR ALTER PROCEDURE dbo.usp_measure_dml
-    @db        SYSNAME,
-    @sql       NVARCHAR(MAX),
-    @workload  VARCHAR(10),
-    @test      VARCHAR(20),
-    @round_no  INT,
-    @position  INT,
-    @strategy  VARCHAR(10)
-AS
-BEGIN
-    SET NOCOUNT ON;
-
-    DECLARE @full NVARCHAR(MAX) = N'USE ' + QUOTENAME(@db) + N'; ' + @sql;
-    DECLARE @e0 BIGINT, @w0 BIGINT, @n0 BIGINT, @l0 BIGINT, @p0 BIGINT,
-            @e1 BIGINT, @w1 BIGINT, @n1 BIGINT, @l1 BIGINT, @p1 BIGINT;
-
-    -- Totals for this batch's DML statements, before
-    SELECT @e0 = ISNULL(SUM(qs.total_elapsed_time), 0), @w0 = ISNULL(SUM(qs.total_worker_time), 0),
-           @n0 = ISNULL(SUM(qs.execution_count), 0),   @l0 = ISNULL(SUM(qs.total_logical_reads), 0),
-           @p0 = ISNULL(SUM(qs.total_physical_reads), 0)
-    FROM sys.dm_exec_query_stats qs
-    CROSS APPLY sys.dm_exec_sql_text(qs.sql_handle) st
-    CROSS APPLY (SELECT LTRIM(REPLACE(REPLACE(REPLACE(
-                     SUBSTRING(st.text, qs.statement_start_offset / 2 + 1,
-                         (CASE qs.statement_end_offset WHEN -1 THEN DATALENGTH(st.text)
-                          ELSE qs.statement_end_offset END - qs.statement_start_offset) / 2 + 1),
-                 CHAR(13), ' '), CHAR(10), ' '), CHAR(9), ' '))) AS s(stmt)
-    WHERE st.text = @full
-      AND (s.stmt LIKE 'INSERT INTO dbo.%' OR s.stmt LIKE 'UPDATE dbo.%' OR s.stmt LIKE 'DELETE FROM dbo.%');
-
-    EXEC sys.sp_executesql @full;
-
-    -- Totals after
-    SELECT @e1 = ISNULL(SUM(qs.total_elapsed_time), 0), @w1 = ISNULL(SUM(qs.total_worker_time), 0),
-           @n1 = ISNULL(SUM(qs.execution_count), 0),   @l1 = ISNULL(SUM(qs.total_logical_reads), 0),
-           @p1 = ISNULL(SUM(qs.total_physical_reads), 0)
-    FROM sys.dm_exec_query_stats qs
-    CROSS APPLY sys.dm_exec_sql_text(qs.sql_handle) st
-    CROSS APPLY (SELECT LTRIM(REPLACE(REPLACE(REPLACE(
-                     SUBSTRING(st.text, qs.statement_start_offset / 2 + 1,
-                         (CASE qs.statement_end_offset WHEN -1 THEN DATALENGTH(st.text)
-                          ELSE qs.statement_end_offset END - qs.statement_start_offset) / 2 + 1),
-                 CHAR(13), ' '), CHAR(10), ' '), CHAR(9), ' '))) AS s(stmt)
-    WHERE st.text = @full
-      AND (s.stmt LIKE 'INSERT INTO dbo.%' OR s.stmt LIKE 'UPDATE dbo.%' OR s.stmt LIKE 'DELETE FROM dbo.%');
-
-    INSERT INTO dbo.results
-        (workload, test, round_no, position, strategy,
-         cpu_ms, elapsed_ms, logical_reads, physical_reads, ms_per_op, op_count)
-    VALUES
-        (@workload, @test, @round_no, @position, @strategy,
-         (@w1 - @w0) / 1000.0,
-         (@e1 - @e0) / 1000.0,
-         @l1 - @l0,
-         @p1 - @p0,
-         (@e1 - @e0) / 1000.0 / NULLIF(@n1 - @n0, 0),
-         @n1 - @n0);
 END
 GO
 
