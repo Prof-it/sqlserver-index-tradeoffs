@@ -388,3 +388,287 @@ BEGIN
     RAISERROR('Done.', 0, 1) WITH NOWAIT;
 END
 GO
+
+-- =====================================================================
+-- Step 4a: DML driver (A6). RUN ONCE ONLY for the table, columns and
+-- INSERT; the procedures use CREATE OR ALTER and are safe to re-run.
+-- =====================================================================
+USE BenchResults;
+GO
+
+ALTER TABLE dbo.results ADD op_count INT NULL;   -- statements executed (DML: should be 1000)
+GO
+
+CREATE TABLE dbo.dml_batches (
+    workload    VARCHAR(10)   NOT NULL,
+    test        VARCHAR(20)   NOT NULL,   -- 'dml_a' or 'dml_b'
+    tbl         SYSNAME       NOT NULL,   -- table the batch modifies
+    sql_text    NVARCHAR(MAX) NOT NULL,
+    PRIMARY KEY (workload, test)
+);
+GO
+
+INSERT INTO dbo.dml_batches (workload, test, tbl, sql_text) VALUES
+('tpcc', 'dml_a', 'orders_test', N'
+DECLARE @ins_i INT = 1;
+WHILE @ins_i <= 1000
+BEGIN
+    INSERT INTO dbo.orders_test
+        (o_id, o_d_id, o_w_id, o_c_id, o_carrier_id, o_ol_cnt, o_all_local, o_entry_d)
+    VALUES
+        (300000 + @ins_i, (@ins_i % 10) + 1, (@ins_i % 10) + 1, (@ins_i % 3000) + 1, 1, 5, 1, GETDATE());
+    SET @ins_i = @ins_i + 1;
+END'),
+
+('tpcc', 'dml_b', 'orders_test', N'
+DECLARE @mix_i INT = 1, @del_k INT;
+WHILE @mix_i <= 1000
+BEGIN
+    IF @mix_i % 100 <= 44
+    BEGIN
+        INSERT INTO dbo.orders_test
+            (o_id, o_d_id, o_w_id, o_c_id, o_carrier_id, o_ol_cnt, o_all_local, o_entry_d)
+        VALUES
+            (300000 + @mix_i, (@mix_i % 10) + 1, (@mix_i % 10) + 1, (@mix_i % 3000) + 1, 1, 5, 1, GETDATE());
+    END
+    ELSE IF @mix_i % 100 <= 88
+    BEGIN
+        UPDATE dbo.orders_test
+        SET o_carrier_id = (@mix_i % 10) + 1
+        WHERE o_id = (@mix_i % 300000) + 1
+          AND o_w_id = (@mix_i % 10) + 1
+          AND o_d_id = (@mix_i % 10) + 1;
+    END
+    ELSE
+    BEGIN
+        SET @del_k = (@mix_i / 100) * 100 + (@mix_i % 100) - 88;
+        DELETE FROM dbo.orders_test
+        WHERE o_id   = 300000 + @del_k
+          AND o_w_id = (@del_k % 10) + 1
+          AND o_d_id = (@del_k % 10) + 1;
+    END
+    SET @mix_i = @mix_i + 1;
+END'),
+
+('tpch', 'dml_a', 'lineitem', N'
+DECLARE @lins_i INT = 1;
+WHILE @lins_i <= 1000
+BEGIN
+    INSERT INTO dbo.lineitem
+        (l_shipdate, l_orderkey, l_discount, l_extendedprice, l_suppkey,
+         l_quantity, l_returnflag, l_partkey, l_linestatus, l_tax,
+         l_commitdate, l_receiptdate, l_shipmode, l_linenumber,
+         l_shipinstruct, l_comment)
+    VALUES
+        (DATEADD(day, @lins_i % 365, ''1996-01-01''), 6000000 + @lins_i,
+         0.05 + (@lins_i % 5) * 0.01, 1000.00 + @lins_i, (@lins_i % 9999) + 1,
+         (@lins_i % 50) + 1, ''N'', (@lins_i % 199999) + 1, ''O'', 0.08,
+         DATEADD(day, (@lins_i % 365) + 30, ''1996-01-01''),
+         DATEADD(day, (@lins_i % 365) + 60, ''1996-01-01''),
+         ''SHIP'', 1, ''DELIVER IN PERSON'', ''test comment'');
+    SET @lins_i = @lins_i + 1;
+END'),
+
+('tpch', 'dml_b', 'lineitem', N'
+DECLARE @upd_keys TABLE (n INT PRIMARY KEY, orderkey BIGINT);
+INSERT INTO @upd_keys (n, orderkey)
+SELECT ROW_NUMBER() OVER (ORDER BY o_orderkey), o_orderkey
+FROM (SELECT o_orderkey, ROW_NUMBER() OVER (ORDER BY o_orderkey) AS rn FROM dbo.orders) AS t
+WHERE rn % 3400 = 0 AND rn <= 440 * 3400;
+
+DECLARE @upd_n INT = 0, @upd_key BIGINT, @ldel_k INT, @lmix_i INT = 1;
+WHILE @lmix_i <= 1000
+BEGIN
+    IF @lmix_i % 100 <= 44
+    BEGIN
+        INSERT INTO dbo.lineitem
+            (l_shipdate, l_orderkey, l_discount, l_extendedprice, l_suppkey,
+             l_quantity, l_returnflag, l_partkey, l_linestatus, l_tax,
+             l_commitdate, l_receiptdate, l_shipmode, l_linenumber,
+             l_shipinstruct, l_comment)
+        VALUES
+            (DATEADD(day, @lmix_i % 365, ''1996-01-01''), 6000000 + @lmix_i,
+             0.05 + (@lmix_i % 5) * 0.01, 1000.00 + @lmix_i, (@lmix_i % 9999) + 1,
+             (@lmix_i % 50) + 1, ''N'', (@lmix_i % 199999) + 1, ''O'', 0.08,
+             DATEADD(day, (@lmix_i % 365) + 30, ''1996-01-01''),
+             DATEADD(day, (@lmix_i % 365) + 60, ''1996-01-01''),
+             ''SHIP'', 1, ''DELIVER IN PERSON'', ''test comment'');
+    END
+    ELSE IF @lmix_i % 100 <= 88
+    BEGIN
+        SET @upd_n = @upd_n + 1;
+        SELECT @upd_key = orderkey FROM @upd_keys WHERE n = @upd_n;
+        UPDATE dbo.lineitem
+        SET l_discount = 0.05 + (@lmix_i % 5) * 0.01
+        WHERE l_orderkey = @upd_key AND l_linenumber = 1;
+    END
+    ELSE
+    BEGIN
+        SET @ldel_k = (@lmix_i / 100) * 100 + (@lmix_i % 100) - 88;
+        DELETE FROM dbo.lineitem
+        WHERE l_orderkey = 6000000 + @ldel_k AND l_linenumber = 1;
+    END
+    SET @lmix_i = @lmix_i + 1;
+END');
+GO
+
+-- Restore one strategy copy from its own clean backup (A6)
+CREATE OR ALTER PROCEDURE dbo.usp_restore
+    @db SYSNAME
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @sql NVARCHAR(MAX) =
+        N'ALTER DATABASE ' + QUOTENAME(@db) + N' SET SINGLE_USER WITH ROLLBACK IMMEDIATE; ' +
+        N'RESTORE DATABASE ' + QUOTENAME(@db) + N' FROM DISK = ''' + @db + N'_clean.bak'' ' +
+        N'WITH FILE = 1, REPLACE; ' +
+        N'ALTER DATABASE ' + QUOTENAME(@db) + N' SET MULTI_USER;';
+    EXEC sys.sp_executesql @sql;
+END
+GO
+
+-- Read a table once through every one of its indexes, so all its pages
+-- are in memory before a timed DML batch
+CREATE OR ALTER PROCEDURE dbo.usp_warm_table
+    @db  SYSNAME,
+    @tbl SYSNAME
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @sql NVARCHAR(MAX) = N'USE ' + QUOTENAME(@db) + N';
+DECLARE @id INT, @n BIGINT, @s NVARCHAR(MAX);
+DECLARE c CURSOR LOCAL FAST_FORWARD FOR
+    SELECT index_id FROM sys.indexes WHERE object_id = OBJECT_ID(N''dbo.' + @tbl + N''');
+OPEN c;
+FETCH NEXT FROM c INTO @id;
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    SET @s = N''SELECT @n = COUNT_BIG(*) FROM dbo.' + @tbl + N' WITH (INDEX('' + CAST(@id AS NVARCHAR(10)) + N''));'';
+    EXEC sys.sp_executesql @s, N''@n BIGINT OUTPUT'', @n OUTPUT;
+    FETCH NEXT FROM c INTO @id;
+END
+CLOSE c; DEALLOCATE c;';
+    EXEC sys.sp_executesql @sql;
+END
+GO
+
+-- Run one DML batch and record the summed cost of its INSERT, UPDATE
+-- and DELETE statements (microsecond precision, from query statistics)
+CREATE OR ALTER PROCEDURE dbo.usp_measure_dml
+    @db        SYSNAME,
+    @sql       NVARCHAR(MAX),
+    @workload  VARCHAR(10),
+    @test      VARCHAR(20),
+    @round_no  INT,
+    @position  INT,
+    @strategy  VARCHAR(10)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @full NVARCHAR(MAX) = N'USE ' + QUOTENAME(@db) + N'; ' + @sql;
+    DECLARE @e0 BIGINT, @w0 BIGINT, @n0 BIGINT, @l0 BIGINT, @p0 BIGINT,
+            @e1 BIGINT, @w1 BIGINT, @n1 BIGINT, @l1 BIGINT, @p1 BIGINT;
+
+    -- Totals for this batch's DML statements, before
+    SELECT @e0 = ISNULL(SUM(qs.total_elapsed_time), 0), @w0 = ISNULL(SUM(qs.total_worker_time), 0),
+           @n0 = ISNULL(SUM(qs.execution_count), 0),   @l0 = ISNULL(SUM(qs.total_logical_reads), 0),
+           @p0 = ISNULL(SUM(qs.total_physical_reads), 0)
+    FROM sys.dm_exec_query_stats qs
+    CROSS APPLY sys.dm_exec_sql_text(qs.sql_handle) st
+    CROSS APPLY (SELECT LTRIM(REPLACE(REPLACE(REPLACE(
+                     SUBSTRING(st.text, qs.statement_start_offset / 2 + 1,
+                         (CASE qs.statement_end_offset WHEN -1 THEN DATALENGTH(st.text)
+                          ELSE qs.statement_end_offset END - qs.statement_start_offset) / 2 + 1),
+                 CHAR(13), ' '), CHAR(10), ' '), CHAR(9), ' '))) AS s(stmt)
+    WHERE st.text = @full
+      AND (s.stmt LIKE 'INSERT INTO dbo.%' OR s.stmt LIKE 'UPDATE dbo.%' OR s.stmt LIKE 'DELETE FROM dbo.%');
+
+    EXEC sys.sp_executesql @full;
+
+    -- Totals after
+    SELECT @e1 = ISNULL(SUM(qs.total_elapsed_time), 0), @w1 = ISNULL(SUM(qs.total_worker_time), 0),
+           @n1 = ISNULL(SUM(qs.execution_count), 0),   @l1 = ISNULL(SUM(qs.total_logical_reads), 0),
+           @p1 = ISNULL(SUM(qs.total_physical_reads), 0)
+    FROM sys.dm_exec_query_stats qs
+    CROSS APPLY sys.dm_exec_sql_text(qs.sql_handle) st
+    CROSS APPLY (SELECT LTRIM(REPLACE(REPLACE(REPLACE(
+                     SUBSTRING(st.text, qs.statement_start_offset / 2 + 1,
+                         (CASE qs.statement_end_offset WHEN -1 THEN DATALENGTH(st.text)
+                          ELSE qs.statement_end_offset END - qs.statement_start_offset) / 2 + 1),
+                 CHAR(13), ' '), CHAR(10), ' '), CHAR(9), ' '))) AS s(stmt)
+    WHERE st.text = @full
+      AND (s.stmt LIKE 'INSERT INTO dbo.%' OR s.stmt LIKE 'UPDATE dbo.%' OR s.stmt LIKE 'DELETE FROM dbo.%');
+
+    INSERT INTO dbo.results
+        (workload, test, round_no, position, strategy,
+         cpu_ms, elapsed_ms, logical_reads, physical_reads, ms_per_op, op_count)
+    VALUES
+        (@workload, @test, @round_no, @position, @strategy,
+         (@w1 - @w0) / 1000.0,
+         (@e1 - @e0) / 1000.0,
+         @l1 - @l0,
+         @p1 - @p0,
+         (@e1 - @e0) / 1000.0 / NULLIF(@n1 - @n0, 0),
+         @n1 - @n0);
+END
+GO
+
+-- DML driver: for each round and strategy, batch (a) and batch (b),
+-- each preceded by a restore and a warm-up. Restores all four copies at the end.
+CREATE OR ALTER PROCEDURE dbo.usp_run_dml
+    @workload    VARCHAR(10),
+    @round_from  INT = 1,
+    @round_to    INT = 10
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @r INT = @round_from, @p INT, @strategy VARCHAR(10), @db SYSNAME,
+            @test VARCHAR(20), @tbl SYSNAME, @sql NVARCHAR(MAX), @msg NVARCHAR(200),
+            @prefix VARCHAR(5) = CASE @workload WHEN 'tpcc' THEN 'TPCC_' ELSE 'TPCH_' END;
+
+    WHILE @r <= @round_to
+    BEGIN
+        SET @p = 1;
+        WHILE @p <= 4
+        BEGIN
+            SELECT @strategy = strategy FROM dbo.run_order
+            WHERE workload = @workload AND round_no = @r AND position = @p;
+            SET @db = @prefix + @strategy;
+
+            DECLARE b CURSOR LOCAL FAST_FORWARD FOR
+                SELECT test, tbl, sql_text FROM dbo.dml_batches
+                WHERE workload = @workload ORDER BY test;
+            OPEN b;
+            FETCH NEXT FROM b INTO @test, @tbl, @sql;
+            WHILE @@FETCH_STATUS = 0
+            BEGIN
+                SET @msg = CONCAT('Round ', @r, ', position ', @p, ': ', @db, ' ', @test,
+                                  '   (', CONVERT(VARCHAR(8), SYSDATETIME(), 108), ')');
+                RAISERROR(@msg, 0, 1) WITH NOWAIT;
+
+                EXEC dbo.usp_restore @db = @db;
+                EXEC dbo.usp_warm_table @db = @db, @tbl = @tbl;
+                EXEC dbo.usp_measure_dml @db = @db, @sql = @sql, @workload = @workload,
+                     @test = @test, @round_no = @r, @position = @p, @strategy = @strategy;
+
+                FETCH NEXT FROM b INTO @test, @tbl, @sql;
+            END
+            CLOSE b; DEALLOCATE b;
+
+            SET @p = @p + 1;
+        END
+        SET @r = @r + 1;
+    END
+
+    -- Leave all four copies clean for any later read tests (A6)
+    RAISERROR('Restoring all four copies...', 0, 1) WITH NOWAIT;
+    SET @db = @prefix + 'heap'; EXEC dbo.usp_restore @db = @db;
+    SET @db = @prefix + 'ci';   EXEC dbo.usp_restore @db = @db;
+    SET @db = @prefix + 'nci';  EXEC dbo.usp_restore @db = @db;
+    SET @db = @prefix + 'cs';   EXEC dbo.usp_restore @db = @db;
+
+    RAISERROR('Done.', 0, 1) WITH NOWAIT;
+END
+GO
