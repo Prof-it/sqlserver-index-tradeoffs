@@ -1,3 +1,13 @@
+-- =====================================================================
+-- Experiment definition. The measurements are run automatically by
+-- Benchmark_Driver.sql, which executes these queries and batches and
+-- stores every result in the BenchResults database. This file documents
+-- the setup, queries and procedures, and can also be used for manual runs.
+-- Timing: the driver uses SQL Server's per-query statistics (microsecond
+-- precision), because SYSDATETIME() only advances in ~15.6 ms steps on
+-- this machine; the SYSDATETIME() timing below is for manual runs only.
+-- =====================================================================
+
 -- Create database for TPC-C schema
 CREATE DATABASE ThesisDB_TPCC;
 
@@ -154,7 +164,7 @@ ALTER TABLE orders_test REBUILD;
 -- Run procedure (A5): 10 rounds. In each round, run every strategy once,
 -- in the order given by results_v2/run_order_tpcc.csv. For each strategy:
 --   1. USE the strategy's database
---   2. Cold: cold cache block, then point lookup, range scan, aggregation (record)
+--   2. Cold: for EACH query, run the cold cache block, then the query (record)
 --   3. Warm-up: run the three blocks once more (discard)
 --   4. Warm: run the three blocks again (record; must show 0 physical/read-ahead)
 
@@ -227,8 +237,9 @@ EXEC sp_spaceused 'orders_test';
 -- DML run procedure (A6): 10 rounds, strategy order from
 -- results_v2/run_order_tpcc.csv. For each strategy in a round:
 --   1. Run its restore section
+--   1b. Warm the table: read it once through every index (not timed)
 --   2. Run batch (a) and record insert_ms_per_operation
---   3. Run its restore section again
+--   3. Run its restore section again, then warm the table again
 --   4. Run batch (b) and record mixed_ms_per_operation
 -- After all DML runs, restore all four copies before any read tests.
 
@@ -517,7 +528,7 @@ USE ThesisDB_TPCH;
 -- Run procedure (A5): 10 rounds. In each round, run every strategy once,
 -- in the order given by results_v2/run_order_tpch.csv. For each strategy:
 --   1. USE the strategy's database
---   2. Cold: cold cache block, then Q6, Q14, Q3, Q5, Q1, Q18 (record)
+--   2. Cold: for EACH query, run the cold cache block, then the query (record)
 --   3. Warm-up: run the six queries three more times (discard)
 --   4. Warm: run the six queries again (record; must show 0 physical/read-ahead)
 -- Before starting: close all other programs and check that Windows has
@@ -682,8 +693,9 @@ EXEC sp_spaceused 'lineitem';
 -- DML run procedure (A6): 10 rounds, strategy order from
 -- results_v2/run_order_tpch.csv. For each strategy in a round:
 --   1. Run its restore section
+--   1b. Warm the table: read it once through every index (not timed)
 --   2. Run batch (a) and record insert_ms_per_operation
---   3. Run its restore section again
+--   3. Run its restore section again, then warm the table again
 --   4. Run batch (b) and record mixed_ms_per_operation
 -- After all DML runs, restore all four copies before any read tests.
 -- Note: batch (b) on TPCH_heap takes several minutes, since each UPDATE
