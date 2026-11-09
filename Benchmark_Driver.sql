@@ -672,3 +672,235 @@ BEGIN
     RAISERROR('Done.', 0, 1) WITH NOWAIT;
 END
 GO
+
+-- =====================================================================
+-- Step 4b: mixed workload driver (A7).
+-- Part 1: add @loop_no to the measuring procedures (safe to re-run).
+-- =====================================================================
+USE BenchResults;
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_measure
+    @db          SYSNAME,
+    @sql         NVARCHAR(MAX),
+    @workload    VARCHAR(10),
+    @test        VARCHAR(20),
+    @round_no    INT          = NULL,
+    @position    INT          = NULL,
+    @strategy    VARCHAR(10),
+    @query_name  VARCHAR(20)  = NULL,
+    @cache       VARCHAR(10)  = NULL,
+    @record      BIT          = 1,
+    @loop_no     INT          = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @full NVARCHAR(MAX) = N'USE ' + QUOTENAME(@db) + N'; ' + @sql;
+    DECLARE @pr0 BIGINT, @pr1 BIGINT;
+
+    SELECT @pr0 = reads FROM sys.dm_exec_requests WHERE session_id = @@SPID;
+
+    EXEC sys.sp_executesql @full;
+
+    SELECT @pr1 = reads FROM sys.dm_exec_requests WHERE session_id = @@SPID;
+
+    IF @record = 1
+        INSERT INTO dbo.results
+            (workload, test, round_no, position, strategy, query_name, cache, loop_no,
+             cpu_ms, elapsed_ms, logical_reads, physical_reads, physical_reads_req)
+        SELECT TOP (1)
+             @workload, @test, @round_no, @position, @strategy, @query_name, @cache, @loop_no,
+             qs.last_worker_time  / 1000.0,
+             qs.last_elapsed_time / 1000.0,
+             qs.last_logical_reads,
+             qs.last_physical_reads,
+             @pr1 - @pr0
+        FROM sys.dm_exec_query_stats qs
+        CROSS APPLY sys.dm_exec_sql_text(qs.sql_handle) st
+        WHERE st.text = @full
+        ORDER BY qs.last_execution_time DESC;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_measure_dml
+    @db        SYSNAME,
+    @sql       NVARCHAR(MAX),
+    @workload  VARCHAR(10),
+    @test      VARCHAR(20),
+    @round_no  INT          = NULL,
+    @position  INT          = NULL,
+    @strategy  VARCHAR(10),
+    @loop_no   INT          = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @full NVARCHAR(MAX) = N'USE ' + QUOTENAME(@db) + N'; ' + @sql;
+    DECLARE @e0 BIGINT, @w0 BIGINT, @n0 BIGINT, @l0 BIGINT, @p0 BIGINT,
+            @e1 BIGINT, @w1 BIGINT, @n1 BIGINT, @l1 BIGINT, @p1 BIGINT;
+
+    SELECT @e0 = ISNULL(SUM(qs.total_elapsed_time), 0), @w0 = ISNULL(SUM(qs.total_worker_time), 0),
+           @n0 = ISNULL(SUM(qs.execution_count), 0),   @l0 = ISNULL(SUM(qs.total_logical_reads), 0),
+           @p0 = ISNULL(SUM(qs.total_physical_reads), 0)
+    FROM sys.dm_exec_query_stats qs
+    CROSS APPLY sys.dm_exec_sql_text(qs.sql_handle) st
+    CROSS APPLY (SELECT LTRIM(REPLACE(REPLACE(REPLACE(
+                     SUBSTRING(st.text, qs.statement_start_offset / 2 + 1,
+                         (CASE qs.statement_end_offset WHEN -1 THEN DATALENGTH(st.text)
+                          ELSE qs.statement_end_offset END - qs.statement_start_offset) / 2 + 1),
+                 CHAR(13), ' '), CHAR(10), ' '), CHAR(9), ' '))) AS s(stmt)
+    WHERE st.text = @full
+      AND (s.stmt LIKE 'INSERT INTO dbo.%' OR s.stmt LIKE 'UPDATE dbo.%' OR s.stmt LIKE 'DELETE FROM dbo.%');
+
+    EXEC sys.sp_executesql @full;
+
+    SELECT @e1 = ISNULL(SUM(qs.total_elapsed_time), 0), @w1 = ISNULL(SUM(qs.total_worker_time), 0),
+           @n1 = ISNULL(SUM(qs.execution_count), 0),   @l1 = ISNULL(SUM(qs.total_logical_reads), 0),
+           @p1 = ISNULL(SUM(qs.total_physical_reads), 0)
+    FROM sys.dm_exec_query_stats qs
+    CROSS APPLY sys.dm_exec_sql_text(qs.sql_handle) st
+    CROSS APPLY (SELECT LTRIM(REPLACE(REPLACE(REPLACE(
+                     SUBSTRING(st.text, qs.statement_start_offset / 2 + 1,
+                         (CASE qs.statement_end_offset WHEN -1 THEN DATALENGTH(st.text)
+                          ELSE qs.statement_end_offset END - qs.statement_start_offset) / 2 + 1),
+                 CHAR(13), ' '), CHAR(10), ' '), CHAR(9), ' '))) AS s(stmt)
+    WHERE st.text = @full
+      AND (s.stmt LIKE 'INSERT INTO dbo.%' OR s.stmt LIKE 'UPDATE dbo.%' OR s.stmt LIKE 'DELETE FROM dbo.%');
+
+    INSERT INTO dbo.results
+        (workload, test, round_no, position, strategy, loop_no,
+         cpu_ms, elapsed_ms, logical_reads, physical_reads, ms_per_op, op_count)
+    VALUES
+        (@workload, @test, @round_no, @position, @strategy, @loop_no,
+         (@w1 - @w0) / 1000.0,
+         (@e1 - @e0) / 1000.0,
+         @l1 - @l0,
+         @p1 - @p0,
+         (@e1 - @e0) / 1000.0 / NULLIF(@n1 - @n0, 0),
+         @n1 - @n0);
+END
+GO
+
+-- =====================================================================
+-- Part 2: the 30 order keys for the mixed workload's UPDATEs (10 loops x 3),
+-- spread evenly over all orders. orders is identical in every copy.
+-- RUN ONCE ONLY.
+-- =====================================================================
+/*
+CREATE TABLE dbo.mixed_keys (n INT PRIMARY KEY, orderkey BIGINT NOT NULL);
+
+INSERT INTO dbo.mixed_keys (n, orderkey)
+SELECT ROW_NUMBER() OVER (ORDER BY o_orderkey), o_orderkey
+FROM (
+    SELECT o_orderkey, ROW_NUMBER() OVER (ORDER BY o_orderkey) AS rn
+    FROM TPCH_heap.dbo.orders
+) AS t
+WHERE rn % 50000 = 0
+  AND rn <= 30 * 50000;
+GO
+*/
+
+-- =====================================================================
+-- Part 3: mixed workload driver (safe to re-run).
+-- Runs the mixed workload once per strategy, in the order of the given
+-- round of the TPC-H run order (A7 uses round 1).
+-- =====================================================================
+CREATE OR ALTER PROCEDURE dbo.usp_run_mixed
+    @order_round  INT = 1,     -- which round of run_order sets the strategy order
+    @loops        INT = 10
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- 8 DML operations for one loop; {loop} is replaced by the loop number
+    DECLARE @template NVARCHAR(MAX) = N'
+DECLARE @mx_dml INT = 1, @mx_upd_key BIGINT, @mx_del_key BIGINT;
+WHILE @mx_dml <= 8
+BEGIN
+    IF @mx_dml <= 4
+    BEGIN
+        INSERT INTO dbo.lineitem
+            (l_shipdate, l_orderkey, l_discount, l_extendedprice, l_suppkey,
+             l_quantity, l_returnflag, l_partkey, l_linestatus, l_tax,
+             l_commitdate, l_receiptdate, l_shipmode, l_linenumber,
+             l_shipinstruct, l_comment)
+        VALUES
+            (DATEADD(day, ({loop} * @mx_dml) % 365, ''1996-01-01''),
+             6000000 + ({loop} * 100) + @mx_dml,
+             0.05 + (@mx_dml % 5) * 0.01, 1000.00 + @mx_dml, (@mx_dml % 9999) + 1,
+             (@mx_dml % 50) + 1, ''N'', (@mx_dml % 199999) + 1, ''O'', 0.08,
+             DATEADD(day, ({loop} * @mx_dml) % 365 + 30, ''1996-01-01''),
+             DATEADD(day, ({loop} * @mx_dml) % 365 + 60, ''1996-01-01''),
+             ''SHIP'', 1, ''DELIVER IN PERSON'', ''mixed_test'');
+    END
+    ELSE IF @mx_dml <= 7
+    BEGIN
+        SELECT @mx_upd_key = orderkey FROM BenchResults.dbo.mixed_keys
+        WHERE n = ({loop} - 1) * 3 + (@mx_dml - 4);
+        UPDATE dbo.lineitem
+        SET l_discount = 0.05 + (@mx_dml % 5) * 0.01
+        WHERE l_orderkey = @mx_upd_key AND l_linenumber = 1;
+    END
+        ELSE
+    BEGIN
+        SET @mx_del_key = 6000000 + ({loop} * 100) + 1;
+        DELETE FROM dbo.lineitem
+        WHERE l_orderkey = @mx_del_key AND l_linenumber = 1;
+    END
+    SET @mx_dml = @mx_dml + 1;
+END';
+
+    DECLARE @p INT = 1, @loop INT, @strategy VARCHAR(10), @db SYSNAME,
+            @dml NVARCHAR(MAX), @q6 NVARCHAR(MAX), @q1 NVARCHAR(MAX), @msg NVARCHAR(200);
+
+    SELECT @q6 = sql_text FROM dbo.queries WHERE workload = 'tpch' AND query_name = 'Q6';
+    SELECT @q1 = sql_text FROM dbo.queries WHERE workload = 'tpch' AND query_name = 'Q1';
+
+    WHILE @p <= 4
+    BEGIN
+        SELECT @strategy = strategy FROM dbo.run_order
+        WHERE workload = 'tpch' AND round_no = @order_round AND position = @p;
+        SET @db = 'TPCH_' + @strategy;
+
+        SET @msg = CONCAT('Mixed workload, position ', @p, ': ', @db,
+                          '   (', CONVERT(VARCHAR(8), SYSDATETIME(), 108), ')');
+        RAISERROR(@msg, 0, 1) WITH NOWAIT;
+
+        -- 1. Restore, 2. prime Q6 and Q1, 3. cold reset (loop 1 starts cold)
+        EXEC dbo.usp_restore @db = @db;
+        EXEC dbo.usp_measure @db = @db, @sql = @q6, @workload = 'tpch', @test = 'mixed',
+             @strategy = @strategy, @record = 0;
+        EXEC dbo.usp_measure @db = @db, @sql = @q1, @workload = 'tpch', @test = 'mixed',
+             @strategy = @strategy, @record = 0;
+        EXEC dbo.usp_cold_reset @db = @db;
+
+        -- 4. The loops: DML, Q6, Q1, each measured separately
+        SET @loop = 1;
+        WHILE @loop <= @loops
+        BEGIN
+            SET @dml = REPLACE(@template, N'{loop}', CAST(@loop AS NVARCHAR(10)));
+
+            EXEC dbo.usp_measure_dml @db = @db, @sql = @dml, @workload = 'tpch',
+                 @test = 'mixed_dml', @position = @p, @strategy = @strategy, @loop_no = @loop;
+            EXEC dbo.usp_measure @db = @db, @sql = @q6, @workload = 'tpch', @test = 'mixed',
+                 @position = @p, @strategy = @strategy, @query_name = 'Q6', @loop_no = @loop;
+            EXEC dbo.usp_measure @db = @db, @sql = @q1, @workload = 'tpch', @test = 'mixed',
+                 @position = @p, @strategy = @strategy, @query_name = 'Q1', @loop_no = @loop;
+
+            SET @loop = @loop + 1;
+        END
+
+        SET @p = @p + 1;
+    END
+
+    -- Leave all four copies clean
+    RAISERROR('Restoring all four copies...', 0, 1) WITH NOWAIT;
+    EXEC dbo.usp_restore @db = 'TPCH_heap';
+    EXEC dbo.usp_restore @db = 'TPCH_ci';
+    EXEC dbo.usp_restore @db = 'TPCH_nci';
+    EXEC dbo.usp_restore @db = 'TPCH_cs';
+
+    RAISERROR('Done.', 0, 1) WITH NOWAIT;
+END
+GO
