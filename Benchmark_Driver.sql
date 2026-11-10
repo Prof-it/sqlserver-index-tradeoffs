@@ -591,7 +591,8 @@ BEGIN
                 EXEC dbo.usp_restore @db = @db;
                 EXEC dbo.usp_warm_table @db = @db, @tbl = @tbl;
                 EXEC dbo.usp_measure_dml @db = @db, @sql = @sql, @workload = @workload,
-                     @test = @test, @round_no = @r, @position = @p, @strategy = @strategy;
+                     @test = @test, @round_no = @r, @position = @p, @strategy = @strategy,
+                     @flush_plans = 1;
 
                 FETCH NEXT FROM b INTO @test, @tbl, @sql;
             END
@@ -617,64 +618,23 @@ GO
 -- Step 4b: mixed workload driver (A7).
 -- Part 1: add @loop_no to the measuring procedures (safe to re-run).
 -- =====================================================================
-USE BenchResults;
-GO
-
-CREATE OR ALTER PROCEDURE dbo.usp_measure
-    @db          SYSNAME,
-    @sql         NVARCHAR(MAX),
-    @workload    VARCHAR(10),
-    @test        VARCHAR(20),
-    @round_no    INT          = NULL,
-    @position    INT          = NULL,
-    @strategy    VARCHAR(10),
-    @query_name  VARCHAR(20)  = NULL,
-    @cache       VARCHAR(10)  = NULL,
-    @record      BIT          = 1,
-    @loop_no     INT          = NULL
-AS
-BEGIN
-    SET NOCOUNT ON;
-
-    DECLARE @full NVARCHAR(MAX) = N'USE ' + QUOTENAME(@db) + N'; ' + @sql;
-    DECLARE @pr0 BIGINT, @pr1 BIGINT;
-
-    SELECT @pr0 = reads FROM sys.dm_exec_requests WHERE session_id = @@SPID;
-
-    EXEC sys.sp_executesql @full;
-
-    SELECT @pr1 = reads FROM sys.dm_exec_requests WHERE session_id = @@SPID;
-
-    IF @record = 1
-        INSERT INTO dbo.results
-            (workload, test, round_no, position, strategy, query_name, cache, loop_no,
-             cpu_ms, elapsed_ms, logical_reads, physical_reads, physical_reads_req)
-        SELECT TOP (1)
-             @workload, @test, @round_no, @position, @strategy, @query_name, @cache, @loop_no,
-             qs.last_worker_time  / 1000.0,
-             qs.last_elapsed_time / 1000.0,
-             qs.last_logical_reads,
-             qs.last_physical_reads,
-             @pr1 - @pr0
-        FROM sys.dm_exec_query_stats qs
-        CROSS APPLY sys.dm_exec_sql_text(qs.sql_handle) st
-        WHERE st.text = @full
-        ORDER BY qs.last_execution_time DESC;
-END
-GO
-
 CREATE OR ALTER PROCEDURE dbo.usp_measure_dml
-    @db        SYSNAME,
-    @sql       NVARCHAR(MAX),
-    @workload  VARCHAR(10),
-    @test      VARCHAR(20),
-    @round_no  INT          = NULL,
-    @position  INT          = NULL,
-    @strategy  VARCHAR(10),
-    @loop_no   INT          = NULL
+    @db           SYSNAME,
+    @sql          NVARCHAR(MAX),
+    @workload     VARCHAR(10),
+    @test         VARCHAR(20),
+    @round_no     INT          = NULL,
+    @position     INT          = NULL,
+    @strategy     VARCHAR(10),
+    @loop_no      INT          = NULL,
+    @flush_plans  BIT          = 0    -- 1: clear the plan cache first, so the
+                                      -- before-totals can't come from an old plan
 AS
 BEGIN
     SET NOCOUNT ON;
+
+    IF @flush_plans = 1
+        DBCC FREEPROCCACHE WITH NO_INFOMSGS;
 
     DECLARE @full NVARCHAR(MAX) = N'USE ' + QUOTENAME(@db) + N'; ' + @sql;
     DECLARE @e0 BIGINT, @w0 BIGINT, @n0 BIGINT, @l0 BIGINT, @p0 BIGINT,
