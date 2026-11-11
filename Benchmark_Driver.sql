@@ -804,3 +804,37 @@ END';
     RAISERROR('Done.', 0, 1) WITH NOWAIT;
 END
 GO
+
+-- Storage per strategy (output: results_v2/storage.csv)
+USE BenchResults;
+
+CREATE TABLE #space (
+    db         SYSNAME      NULL,
+    name       SYSNAME,
+    rows       VARCHAR(50),
+    reserved   VARCHAR(50),
+    data       VARCHAR(50),
+    index_size VARCHAR(50),
+    unused     VARCHAR(50)
+);
+
+INSERT INTO #space (name, rows, reserved, data, index_size, unused) EXEC TPCC_heap.sys.sp_spaceused 'orders_test';
+UPDATE #space SET db = 'TPCC_heap' WHERE db IS NULL;
+INSERT INTO #space (name, rows, reserved, data, index_size, unused) EXEC TPCC_ci.sys.sp_spaceused 'orders_test';
+UPDATE #space SET db = 'TPCC_ci' WHERE db IS NULL;
+INSERT INTO #space (name, rows, reserved, data, index_size, unused) EXEC TPCC_nci.sys.sp_spaceused 'orders_test';
+UPDATE #space SET db = 'TPCC_nci' WHERE db IS NULL;
+INSERT INTO #space (name, rows, reserved, data, index_size, unused) EXEC TPCC_cs.sys.sp_spaceused 'orders_test';
+UPDATE #space SET db = 'TPCC_cs' WHERE db IS NULL;
+
+INSERT INTO #space (name, rows, reserved, data, index_size, unused) EXEC TPCH_heap.sys.sp_spaceused 'lineitem';
+UPDATE #space SET db = 'TPCH_heap' WHERE db IS NULL;
+INSERT INTO #space (name, rows, reserved, data, index_size, unused) EXEC TPCH_ci.sys.sp_spaceused 'lineitem';
+UPDATE #space SET db = 'TPCH_ci' WHERE db IS NULL;
+INSERT INTO #space (name, rows, reserved, data, index_size, unused) EXEC TPCH_nci.sys.sp_spaceused 'lineitem';
+UPDATE #space SET db = 'TPCH_nci' WHERE db IS NULL;
+INSERT INTO #space (name, rows, reserved, data, index_size, unused) EXEC TPCH_cs.sys.sp_spaceused 'lineitem';
+UPDATE #space SET db = 'TPCH_cs' WHERE db IS NULL;
+
+SELECT * FROM #space;
+DROP TABLE #space;
