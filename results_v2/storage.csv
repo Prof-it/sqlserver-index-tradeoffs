@@ -1,0 +1,9 @@
+﻿db,name,rows,reserved,data,index_size,unused
+TPCC_heap,orders_test,"300000              ",9864 KB,9800 KB,8 KB,56 KB
+TPCC_ci,orders_test,"300000              ",10184 KB,10088 KB,40 KB,56 KB
+TPCC_nci,orders_test,"300000              ",20752 KB,9816 KB,10776 KB,160 KB
+TPCC_cs,orders_test,"300000              ",11856 KB,9816 KB,1808 KB,232 KB
+TPCH_heap,lineitem,"5999067             ",903496 KB,903464 KB,8 KB,24 KB
+TPCH_ci,lineitem,"5999067             ",924488 KB,921584 KB,2888 KB,16 KB
+TPCH_nci,lineitem,"5999067             ",1273680 KB,903464 KB,370120 KB,96 KB
+TPCH_cs,lineitem,"5999067             ",983632 KB,903464 KB,80000 KB,168 KB
