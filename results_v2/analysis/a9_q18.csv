@@ -1,0 +1,4 @@
+variant,median_ms
+"heap, MAXDOP 4",1147.9769999999999
+"clustered, serial (chosen)",1480.586
+"heap, MAXDOP 1",2258.5695

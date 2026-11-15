@@ -1,0 +1,11 @@
+front,metrics,pareto_front,dominated
+tpcc_cold,all metrics,"Clustered, Columnstore","Heap by Clustered, Non-clustered by Clustered"
+tpcc_cold,without I/O,Clustered,"Heap by Clustered, Non-clustered by Clustered, Columnstore by Clustered"
+tpcc_warm,all metrics,"Clustered, Columnstore","Heap by Clustered, Non-clustered by Clustered"
+tpcc_warm,without I/O,"Clustered, Columnstore","Heap by Clustered, Non-clustered by Clustered"
+tpch_cold,all metrics,"Heap, Clustered, Non-clustered, Columnstore",none
+tpch_cold,without I/O,"Heap, Clustered, Non-clustered, Columnstore",none
+tpch_warm,all metrics,"Clustered, Non-clustered, Columnstore",Heap by Clustered
+tpch_warm,without I/O,"Clustered, Non-clustered, Columnstore",Heap by Clustered
+tpch_mixed,all metrics,"Clustered, Non-clustered, Columnstore",Heap by Clustered
+tpch_mixed,without I/O,"Clustered, Non-clustered, Columnstore",Heap by Clustered

@@ -1,0 +1,13 @@
+test,strategy,query_name,elapsed_ms,physical_reads
+mixed,ci,Q1,3209.821,0
+mixed,ci,Q6,1812.634,115553
+mixed_dml,ci,,5.632,13
+mixed,nci,Q1,3060.269,0
+mixed,nci,Q6,63.11,0
+mixed_dml,nci,,1252.616,46281
+mixed,cs,Q1,315.388,27
+mixed,cs,Q6,335.471,7128
+mixed_dml,cs,,3106.275,112947
+mixed,heap,Q1,3148.254,0
+mixed,heap,Q6,406.417,0
+mixed_dml,heap,,2794.257,112936

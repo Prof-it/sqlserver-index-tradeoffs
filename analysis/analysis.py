@@ -1,0 +1,392 @@
+"""
+Part B analysis: statistics and Pareto fronts for the index-strategy benchmark.
+
+Reads the raw result files in results_v2/ and writes every table the paper
+needs to results_v2/analysis/. Run from the repository root:
+
+    python analysis/analysis.py
+
+Implements the decisions of Part B:
+  B1  Two fronts per workload: "all metrics" and "without I/O" (all four
+      strategies kept; only the I/O axis is dropped).
+  B2  A strategy is better on a metric only if the difference is significant
+      (latency, DML; Holm-corrected) or larger than 5% (storage, reads).
+      Otherwise the two strategies are tied on that metric.
+  B3  Latency = geometric mean over query types, for every workload.
+  B4  I/O = total logical reads per workload (sum over query types).
+  B5  Paired t-test on log values, paired by round (A5 interleaving); Welch's
+      t-test for the mixed workload (strategies not interleaved). Holm-Bonferroni
+      correction. Effects reported as ratios with bootstrap 95% CIs.
+      Wilcoxon signed-rank test as a robustness check.
+  B6  Mixed workload: loop 1 is a declared warm-up and excluded for every
+      strategy; the 1.5xIQR rule is applied only to loops 2-10.
+  B7  Counts the rows the mixed workload deletes and compares Q1 / storage.
+  B8  Sensitivity: fronts recomputed with mean vs. median and with vs.
+      without 1.5xIQR outlier removal.
+"""
+
+from itertools import combinations
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+ROOT = Path(__file__).resolve().parent.parent
+RES = ROOT / "results_v2"
+OUT = RES / "analysis"
+OUT.mkdir(parents=True, exist_ok=True)
+
+STRATS = ["heap", "ci", "nci", "cs"]
+NAMES = {"heap": "Heap", "ci": "Clustered", "nci": "Non-clustered", "cs": "Columnstore"}
+ALPHA = 0.05
+REL_TOL = 0.05          # B2: 5% threshold for storage and reads
+N_BOOT = 10_000
+RNG = np.random.default_rng(20261115)
+
+
+def load(name):
+    return pd.read_csv(RES / name, encoding="utf-8-sig", na_values=["NULL"])
+
+
+# ---------------------------------------------------------------------------
+# Data
+# ---------------------------------------------------------------------------
+reads = pd.concat([load("tpcc_reads.csv"), load("tpch_reads.csv")])
+dml = pd.concat([load("tpcc_dml.csv"), load("tpch_dml.csv")])
+mixed = load("tpch_mixed.csv")
+storage = load("storage.csv")
+a9 = load("a9_q18_maxdop1.csv")
+
+
+def kb(x):
+    return float(str(x).replace("KB", "").strip())
+
+
+storage["workload"] = storage["db"].str[:4].str.lower()
+storage["strategy"] = storage["db"].str.split("_").str[1]
+storage["data_kb"] = storage["data"].map(kb)
+storage["index_kb"] = storage["index_size"].map(kb)
+storage["total_mb"] = (storage["data_kb"] + storage["index_kb"]) / 1024
+
+
+def gmean(x):
+    x = np.asarray(x, float)
+    return float(np.exp(np.mean(np.log(x))))
+
+
+def iqr_mask(x):
+    q1, q3 = np.percentile(x, [25, 75])
+    lo, hi = q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1)
+    return (x >= lo) & (x <= hi)
+
+
+# ---------------------------------------------------------------------------
+# Per-unit series: one value per strategy per round (or loop)
+# ---------------------------------------------------------------------------
+def read_latency_series(workload, cache):
+    """B3: geometric mean over query types, per round and strategy."""
+    d = reads[(reads.workload == workload) & (reads.cache == cache)]
+    s = d.groupby(["strategy", "round_no"])["elapsed_ms"].apply(gmean)
+    return {st: s[st].sort_index() for st in STRATS}
+
+
+def read_io(workload, cache):
+    """B4: total logical reads per workload (sum over query types), median over rounds."""
+    d = reads[(reads.workload == workload) & (reads.cache == cache)]
+    s = d.groupby(["strategy", "round_no"])["logical_reads"].sum()
+    return {st: float(s[st].median()) for st in STRATS}
+
+
+def dml_series(workload, test):
+    d = dml[(dml.workload == workload) & (dml.test == test)]
+    return {st: d[d.strategy == st].set_index("round_no")["ms_per_op"].sort_index()
+            for st in STRATS}
+
+
+def mixed_series():
+    """B6: loops 2-10 only."""
+    m = mixed[mixed.loop_no >= 2]
+    q = m[m.test == "mixed"]
+    lat = q.groupby(["strategy", "loop_no"])["elapsed_ms"].apply(gmean)
+    io = q.groupby(["strategy", "loop_no"])["logical_reads"].sum()
+    d = m[m.test == "mixed_dml"].set_index(["strategy", "loop_no"])["ms_per_op"]
+    return ({st: lat[st] for st in STRATS},
+            {st: d[st] for st in STRATS},
+            {st: float(io[st].median()) for st in STRATS})
+
+
+def storage_of(workload):
+    s = storage[storage.workload == workload].set_index("strategy")["total_mb"]
+    return {st: float(s[st]) for st in STRATS}
+
+
+# ---------------------------------------------------------------------------
+# Pairwise comparison of two series
+# ---------------------------------------------------------------------------
+def compare(a, b, paired, summary="median", remove_outliers=False):
+    """Return ratio a/b (by summary), CI, t-test p, Wilcoxon p."""
+    a, b = a.copy(), b.copy()
+    if remove_outliers:
+        if paired:
+            keep = iqr_mask(a.values) & iqr_mask(b.values)
+            a, b = a[keep], b[keep]
+        else:
+            a, b = a[iqr_mask(a.values)], b[iqr_mask(b.values)]
+    agg = np.median if summary == "median" else np.mean
+    ratio = agg(a.values) / agg(b.values)
+    la, lb = np.log(a.values), np.log(b.values)
+    if paired:
+        idx = a.index.intersection(b.index)
+        la, lb = np.log(a[idx].values), np.log(b[idx].values)
+        p_t = stats.ttest_rel(la, lb).pvalue
+        try:
+            p_w = stats.wilcoxon(la, lb).pvalue
+        except ValueError:
+            p_w = 1.0
+        av, bv = a[idx].values, b[idx].values
+        n = len(idx)
+        boot = []
+        for _ in range(N_BOOT):
+            i = RNG.integers(0, n, n)
+            boot.append(agg(av[i]) / agg(bv[i]))
+    else:
+        p_t = stats.ttest_ind(la, lb, equal_var=False).pvalue
+        p_w = stats.mannwhitneyu(a.values, b.values).pvalue
+        av, bv = a.values, b.values
+        boot = []
+        for _ in range(N_BOOT):
+            boot.append(agg(RNG.choice(av, len(av))) / agg(RNG.choice(bv, len(bv))))
+    lo, hi = np.percentile(boot, [2.5, 97.5])
+    return dict(ratio=ratio, ci_lo=lo, ci_hi=hi, p_t=p_t, p_w=p_w)
+
+
+def holm(pvals):
+    p = np.asarray(pvals, float)
+    order = np.argsort(p)
+    m = len(p)
+    adj = np.empty(m)
+    running = 0.0
+    for k, i in enumerate(order):
+        running = max(running, (m - k) * p[i])
+        adj[i] = min(1.0, running)
+    return adj
+
+
+# ---------------------------------------------------------------------------
+# Pareto front with ties (B1, B2)
+# ---------------------------------------------------------------------------
+def outcome_tested(series, paired, summary, remove_outliers, rows, front, metric):
+    """For each pair, +1 if first better (lower), -1 if second better, 0 tie."""
+    pairs = list(combinations(STRATS, 2))
+    res = [compare(series[a], series[b], paired, summary, remove_outliers) for a, b in pairs]
+    adj = holm([r["p_t"] for r in res])
+    out = {}
+    for (a, b), r, pa in zip(pairs, res, adj):
+        sig = pa < ALPHA
+        o = 0 if not sig else (1 if r["ratio"] < 1 else -1)
+        out[(a, b)] = o
+        rows.append(dict(front=front, metric=metric, a=a, b=b, ratio_a_over_b=r["ratio"],
+                         ci_lo=r["ci_lo"], ci_hi=r["ci_hi"], p_ttest=r["p_t"], p_holm=pa,
+                         p_wilcoxon=r["p_w"], outcome=["tie", f"{a} better", f"{b} better"][o]))
+    return out
+
+
+def outcome_threshold(values, rows, front, metric):
+    out = {}
+    for a, b in combinations(STRATS, 2):
+        va, vb = values[a], values[b]
+        rel = (va - vb) / min(va, vb)
+        o = 0 if abs(rel) <= REL_TOL else (1 if va < vb else -1)
+        out[(a, b)] = o
+        rows.append(dict(front=front, metric=metric, a=a, b=b, ratio_a_over_b=va / vb,
+                         ci_lo=np.nan, ci_hi=np.nan, p_ttest=np.nan, p_holm=np.nan,
+                         p_wilcoxon=np.nan, outcome=["tie", f"{a} better", f"{b} better"][o]))
+    return out
+
+
+def front_from(outcomes):
+    """outcomes: list of dicts (one per metric) of pair -> +1/-1/0."""
+    def better_or_equal(x, y, o):  # is x >= y on this metric
+        key, sign = ((x, y), 1) if (x, y) in o else ((y, x), -1)
+        return o[key] * sign >= 0
+
+    def strictly(x, y, o):
+        key, sign = ((x, y), 1) if (x, y) in o else ((y, x), -1)
+        return o[key] * sign > 0
+
+    dominated = {}
+    for y in STRATS:
+        for x in STRATS:
+            if x == y:
+                continue
+            if all(better_or_equal(x, y, o) for o in outcomes) and any(strictly(x, y, o) for o in outcomes):
+                dominated.setdefault(y, []).append(x)
+    return [s for s in STRATS if s not in dominated], dominated
+
+
+# ---------------------------------------------------------------------------
+# Build fronts for one variant
+# ---------------------------------------------------------------------------
+def build_fronts(summary="median", remove_outliers=False, rows=None):
+    rows = [] if rows is None else rows
+    fronts = {}
+    defs = []
+    for wl in ["tpcc", "tpch"]:
+        dml_a, dml_b = dml_series(wl, "dml_a"), dml_series(wl, "dml_b")
+        for cache in ["cold", "warm"]:
+            defs.append((f"{wl}_{cache}",
+                         [("latency", "test", read_latency_series(wl, cache), True),
+                          ("dml_insert", "test", dml_a, True),
+                          ("dml_keyaligned", "test", dml_b, True),
+                          ("storage", "thr", storage_of(wl), None),
+                          ("io", "thr", read_io(wl, cache), None)]))
+    lat, mdml, mio = mixed_series()
+    defs.append(("tpch_mixed",
+                 [("latency", "test", lat, False),
+                  ("dml_mixed", "test", mdml, False),
+                  ("storage", "thr", storage_of("tpch"), None),
+                  ("io", "thr", mio, None)]))
+
+    for name, metrics in defs:
+        outs = {}
+        for metric, kind, data, paired in metrics:
+            if kind == "test":
+                outs[metric] = outcome_tested(data, paired, summary, remove_outliers, rows, name, metric)
+            else:
+                outs[metric] = outcome_threshold(data, rows, name, metric)
+        all_f, all_dom = front_from(list(outs.values()))
+        noio_f, noio_dom = front_from([o for m, o in outs.items() if m != "io"])
+        fronts[name] = dict(all=all_f, all_dom=all_dom, noio=noio_f, noio_dom=noio_dom)
+    return fronts, rows
+
+
+# ---------------------------------------------------------------------------
+# Descriptive tables
+# ---------------------------------------------------------------------------
+def q25(x): return np.percentile(x, 25)
+def q75(x): return np.percentile(x, 75)
+
+
+per_query = (reads.groupby(["workload", "cache", "query_name", "strategy"])
+             .agg(n=("elapsed_ms", "size"), median_ms=("elapsed_ms", "median"),
+                  q1_ms=("elapsed_ms", q25), q3_ms=("elapsed_ms", q75),
+                  mean_ms=("elapsed_ms", "mean"), median_cpu_ms=("cpu_ms", "median"),
+                  logical_reads=("logical_reads", "median"),
+                  max_physical_reads=("physical_reads", "max"))
+             .reset_index())
+per_query["cpu_per_elapsed"] = per_query.median_cpu_ms / per_query.median_ms
+per_query.to_csv(OUT / "per_query_summary.csv", index=False)
+
+dml_summary = (dml.groupby(["workload", "test", "strategy"])
+               .agg(n=("ms_per_op", "size"), median_ms_per_op=("ms_per_op", "median"),
+                    q1=("ms_per_op", q25), q3=("ms_per_op", q75),
+                    op_count_min=("op_count", "min"), op_count_max=("op_count", "max"))
+               .reset_index())
+dml_summary.to_csv(OUT / "dml_summary.csv", index=False)
+
+m2 = mixed[mixed.loop_no >= 2]
+mixed_summary = (m2.assign(item=np.where(m2.test == "mixed_dml", "DML", m2.query_name))
+                 .groupby(["item", "strategy"])
+                 .agg(n=("elapsed_ms", "size"), median_elapsed_ms=("elapsed_ms", "median"),
+                      median_ms_per_op=("ms_per_op", "median"), q1=("elapsed_ms", q25),
+                      q3=("elapsed_ms", q75))
+                 .reset_index())
+mixed_loop1 = mixed[mixed.loop_no == 1][["test", "strategy", "query_name", "elapsed_ms", "physical_reads"]]
+mixed_summary.to_csv(OUT / "mixed_summary_loops2_10.csv", index=False)
+mixed_loop1.to_csv(OUT / "mixed_loop1_warmup.csv", index=False)
+
+storage[["workload", "strategy", "data_kb", "index_kb", "total_mb"]].to_csv(OUT / "storage_summary.csv", index=False)
+
+# Latency (geometric mean) per front, with ratios vs heap
+lat_rows = []
+for wl in ["tpcc", "tpch"]:
+    for cache in ["cold", "warm"]:
+        s = read_latency_series(wl, cache)
+        for st in STRATS:
+            r = compare(s[st], s["heap"], True) if st != "heap" else dict(ratio=1, ci_lo=1, ci_hi=1)
+            lat_rows.append(dict(front=f"{wl}_{cache}", strategy=st,
+                                 gm_latency_median_ms=float(s[st].median()),
+                                 ratio_vs_heap=r["ratio"], ci_lo=r["ci_lo"], ci_hi=r["ci_hi"]))
+lat_m, _, _ = mixed_series()
+for st in STRATS:
+    r = compare(lat_m[st], lat_m["heap"], False) if st != "heap" else dict(ratio=1, ci_lo=1, ci_hi=1)
+    lat_rows.append(dict(front="tpch_mixed", strategy=st, gm_latency_median_ms=float(lat_m[st].median()),
+                         ratio_vs_heap=r["ratio"], ci_lo=r["ci_lo"], ci_hi=r["ci_hi"]))
+pd.DataFrame(lat_rows).to_csv(OUT / "latency_geomean_vs_heap.csv", index=False)
+
+# ---------------------------------------------------------------------------
+# Main fronts + pairwise table
+# ---------------------------------------------------------------------------
+main_fronts, pair_rows = build_fronts("median", False)
+pd.DataFrame(pair_rows).to_csv(OUT / "pairwise_comparisons.csv", index=False)
+
+front_rows = []
+for f, v in main_fronts.items():
+    for kind in ["all", "noio"]:
+        front_rows.append(dict(front=f, metrics="all metrics" if kind == "all" else "without I/O",
+                               pareto_front=", ".join(NAMES[s] for s in v[kind]),
+                               dominated=", ".join(f"{NAMES[y]} by {'+'.join(NAMES[x] for x in xs)}"
+                                                   for y, xs in v[kind + "_dom"].items()) or "none"))
+pd.DataFrame(front_rows).to_csv(OUT / "pareto_fronts.csv", index=False)
+
+# ---------------------------------------------------------------------------
+# B8 sensitivity
+# ---------------------------------------------------------------------------
+sens = []
+for summ in ["median", "mean"]:
+    for rem in [False, True]:
+        f, _ = build_fronts(summ, rem)
+        for name, v in f.items():
+            for kind in ["all", "noio"]:
+                sens.append(dict(front=name, metrics=kind, summary=summ, outliers_removed=rem,
+                                 pareto_front=", ".join(v[kind])))
+sens = pd.DataFrame(sens)
+stab = (sens.groupby(["front", "metrics"])["pareto_front"].nunique()
+        .reset_index(name="distinct_fronts_across_4_variants"))
+sens.to_csv(OUT / "sensitivity_fronts.csv", index=False)
+stab.to_csv(OUT / "sensitivity_stability.csv", index=False)
+
+# ---------------------------------------------------------------------------
+# B7: deletes in the mixed workload, Q1 mixed vs isolated
+# ---------------------------------------------------------------------------
+dels_per_strategy = 10   # one DELETE per loop, 10 loops (design of usp_run_mixed)
+ins_per_strategy = 40
+b7 = []
+for st in STRATS:
+    q1_iso = reads[(reads.workload == "tpch") & (reads.cache == "warm") &
+                   (reads.query_name == "Q1") & (reads.strategy == st)]["elapsed_ms"]
+    q1_mix = m2[(m2.query_name == "Q1") & (m2.strategy == st)]["elapsed_ms"]
+    b7.append(dict(strategy=st, rows_deleted=dels_per_strategy, rows_inserted=ins_per_strategy,
+                   q1_isolated_warm_median_ms=q1_iso.median(), q1_mixed_median_ms=q1_mix.median(),
+                   mixed_over_isolated=q1_mix.median() / q1_iso.median(),
+                   welch_p=stats.ttest_ind(np.log(q1_mix), np.log(q1_iso), equal_var=False).pvalue))
+pd.DataFrame(b7).to_csv(OUT / "b7_mixed_vs_isolated_q1.csv", index=False)
+
+# A9 summary
+q18 = reads[(reads.workload == "tpch") & (reads.cache == "warm") & (reads.query_name == "Q18")]
+a9_tab = pd.DataFrame([
+    dict(variant="heap, MAXDOP 4", median_ms=q18[q18.strategy == "heap"].elapsed_ms.median()),
+    dict(variant="clustered, serial (chosen)", median_ms=q18[q18.strategy == "ci"].elapsed_ms.median()),
+    dict(variant="heap, MAXDOP 1", median_ms=a9.elapsed_ms.median()),
+])
+a9_tab.to_csv(OUT / "a9_q18.csv", index=False)
+
+# ---------------------------------------------------------------------------
+# Console report
+# ---------------------------------------------------------------------------
+pd.set_option("display.width", 200)
+print("=== Pareto fronts (median, no outlier removal) ===")
+print(pd.DataFrame(front_rows).to_string(index=False))
+print("\n=== Sensitivity: distinct fronts across mean/median x with/without outliers ===")
+print(stab.to_string(index=False))
+print("\n=== Geometric-mean latency vs heap ===")
+print(pd.DataFrame(lat_rows).round(3).to_string(index=False))
+print("\n=== Storage ===")
+print(storage[["workload", "strategy", "data_kb", "index_kb", "total_mb"]].round(1).to_string(index=False))
+print("\n=== DML ===")
+print(dml_summary.round(4).to_string(index=False))
+print("\n=== B7 ===")
+print(pd.DataFrame(b7).round(3).to_string(index=False))
+print("\n=== A9 ===")
+print(a9_tab.round(1).to_string(index=False))
