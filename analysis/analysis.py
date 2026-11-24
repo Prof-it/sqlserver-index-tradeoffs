@@ -4,27 +4,38 @@ Part B analysis: statistics and Pareto fronts for the index-strategy benchmark.
 Reads the raw result files in results_v2/ and writes every table the paper
 needs to results_v2/analysis/. Run from the repository root:
 
-    python analysis/analysis.py
+    python analysis/analysis.py [--margin 0.05]
 
 Implements the decisions of Part B:
   B1  Two fronts per workload: "all metrics" and "without I/O" (all four
       strategies kept; only the I/O axis is dropped).
-  B2  A strategy is better on a metric only if the difference is significant
-      (latency, DML; Holm-corrected) or larger than 5% (storage, reads).
-      Otherwise the two strategies are tied on that metric.
+  B2  One practical-relevance margin for every metric (default 5%, --margin).
+      Latency and DML: a strategy is better only if the difference is
+      significant (Holm-corrected) AND the effect exceeds the margin
+      (ratio < 1/(1+m) or > 1+m). Storage and reads (deterministic): better
+      only if the difference exceeds the same margin. Otherwise tied.
   B3  Latency = geometric mean over query types, for every workload.
   B4  I/O = total logical reads per workload (sum over query types).
   B5  Paired t-test on log values, paired by round (A5 interleaving); Welch's
       t-test for the mixed workload (strategies not interleaved). Holm-Bonferroni
-      correction. Effects reported as ratios with bootstrap 95% CIs.
-      Wilcoxon signed-rank test as a robustness check.
+      correction over the 6 strategy pairs of one metric in one front.
+      The effect estimate matches the test: geometric mean of the paired
+      ratios with a t-based 95% CI on the log scale (mixed: ratio of geometric
+      means with a Welch CI). The ratio of medians is kept as a descriptive
+      column. Wilcoxon signed-rank test as a robustness check.
+      Caveat: the mixed workload is one run per strategy; its loops are not
+      independent replicates, so its tests are indicative only.
   B6  Mixed workload: loop 1 is a declared warm-up and excluded for every
       strategy; the 1.5xIQR rule is applied only to loops 2-10.
   B7  Counts the rows the mixed workload deletes and compares Q1 / storage.
-  B8  Sensitivity: fronts recomputed with mean vs. median and with vs.
-      without 1.5xIQR outlier removal.
+  B8  Sensitivity: fronts recomputed for three tie rules (the original
+      significance-only rule with 5% for storage/reads; 5% margin everywhere;
+      10% margin everywhere), each with and without 1.5xIQR outlier removal.
+  B9  Per-query tests: all 6 strategy pairs for every query, cache state and
+      workload, Holm-corrected within each workload x cache block.
 """
 
+import argparse
 from itertools import combinations
 from pathlib import Path
 
@@ -39,10 +50,14 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 STRATS = ["heap", "ci", "nci", "cs"]
 NAMES = {"heap": "Heap", "ci": "Clustered", "nci": "Non-clustered", "cs": "Columnstore"}
+_ap = argparse.ArgumentParser()
+_ap.add_argument("--margin", type=float, default=0.05,
+                 help="practical-relevance margin for every metric (B2), e.g. 0.05 = 5%%")
+ARGS = _ap.parse_args()
+
 ALPHA = 0.05
-REL_TOL = 0.05          # B2: 5% threshold for storage and reads
-N_BOOT = 10_000
-RNG = np.random.default_rng(20261115)
+MARGIN = ARGS.margin    # B2: one margin for all metrics
+OLD_REL_TOL = 0.05      # original rule: 5% for storage and reads only (B8 baseline)
 
 
 def load(name):
@@ -124,41 +139,57 @@ def storage_of(workload):
 # ---------------------------------------------------------------------------
 # Pairwise comparison of two series
 # ---------------------------------------------------------------------------
-def compare(a, b, paired, summary="median", remove_outliers=False):
-    """Return ratio a/b (by summary), CI, t-test p, Wilcoxon p."""
+def compare(a, b, paired, remove_outliers=False):
+    """Effect of a relative to b on the log scale (B5).
+
+    Returns ratio (geometric mean of paired ratios, or ratio of geometric
+    means if unpaired), its 95% t-based CI, the descriptive ratio of medians,
+    the t-test p-value (paired or Welch) and the Wilcoxon / Mann-Whitney p.
+    """
     a, b = a.copy(), b.copy()
     if remove_outliers:
         if paired:
+            idx = a.index.intersection(b.index)
+            a, b = a[idx], b[idx]
             keep = iqr_mask(a.values) & iqr_mask(b.values)
             a, b = a[keep], b[keep]
         else:
             a, b = a[iqr_mask(a.values)], b[iqr_mask(b.values)]
-    agg = np.median if summary == "median" else np.mean
-    ratio = agg(a.values) / agg(b.values)
-    la, lb = np.log(a.values), np.log(b.values)
     if paired:
         idx = a.index.intersection(b.index)
-        la, lb = np.log(a[idx].values), np.log(b[idx].values)
-        p_t = stats.ttest_rel(la, lb).pvalue
+        av, bv = a[idx].values.astype(float), b[idx].values.astype(float)
+        d = np.log(av) - np.log(bv)
+        n = len(d)
+        est = d.mean()
+        se = d.std(ddof=1) / np.sqrt(n)
+        df = n - 1
+        p_t = stats.ttest_rel(np.log(av), np.log(bv)).pvalue if se > 0 else (0.0 if est != 0 else 1.0)
         try:
-            p_w = stats.wilcoxon(la, lb).pvalue
+            p_w = stats.wilcoxon(d).pvalue
         except ValueError:
             p_w = 1.0
-        av, bv = a[idx].values, b[idx].values
-        n = len(idx)
-        boot = []
-        for _ in range(N_BOOT):
-            i = RNG.integers(0, n, n)
-            boot.append(agg(av[i]) / agg(bv[i]))
     else:
-        p_t = stats.ttest_ind(la, lb, equal_var=False).pvalue
-        p_w = stats.mannwhitneyu(a.values, b.values).pvalue
-        av, bv = a.values, b.values
-        boot = []
-        for _ in range(N_BOOT):
-            boot.append(agg(RNG.choice(av, len(av))) / agg(RNG.choice(bv, len(bv))))
-    lo, hi = np.percentile(boot, [2.5, 97.5])
-    return dict(ratio=ratio, ci_lo=lo, ci_hi=hi, p_t=p_t, p_w=p_w)
+        av, bv = a.values.astype(float), b.values.astype(float)
+        la, lb = np.log(av), np.log(bv)
+        est = la.mean() - lb.mean()
+        va, vb = la.var(ddof=1) / len(la), lb.var(ddof=1) / len(lb)
+        se = np.sqrt(va + vb)
+        df = (va + vb) ** 2 / (va ** 2 / (len(la) - 1) + vb ** 2 / (len(lb) - 1)) if se > 0 else 1
+        p_t = stats.ttest_ind(la, lb, equal_var=False).pvalue if se > 0 else (0.0 if est != 0 else 1.0)
+        p_w = stats.mannwhitneyu(av, bv).pvalue
+        n = min(len(la), len(lb))
+    tcrit = stats.t.ppf(0.975, df)
+    return dict(ratio=float(np.exp(est)),
+                ci_lo=float(np.exp(est - tcrit * se)), ci_hi=float(np.exp(est + tcrit * se)),
+                median_ratio=float(np.median(av) / np.median(bv)),
+                p_t=float(p_t), p_w=float(p_w), n=int(n))
+
+
+def decide(ratio, p_adj, margin):
+    """B2: +1 if a better (lower), -1 if b better, 0 tie."""
+    if not (p_adj < ALPHA and abs(np.log(ratio)) > np.log1p(margin)):
+        return 0
+    return 1 if ratio < 1 else -1
 
 
 def holm(pvals):
@@ -176,32 +207,33 @@ def holm(pvals):
 # ---------------------------------------------------------------------------
 # Pareto front with ties (B1, B2)
 # ---------------------------------------------------------------------------
-def outcome_tested(series, paired, summary, remove_outliers, rows, front, metric):
+def outcome_tested(series, paired, remove_outliers, margin, rows, front, metric):
     """For each pair, +1 if first better (lower), -1 if second better, 0 tie."""
     pairs = list(combinations(STRATS, 2))
-    res = [compare(series[a], series[b], paired, summary, remove_outliers) for a, b in pairs]
+    res = [compare(series[a], series[b], paired, remove_outliers) for a, b in pairs]
     adj = holm([r["p_t"] for r in res])
     out = {}
     for (a, b), r, pa in zip(pairs, res, adj):
-        sig = pa < ALPHA
-        o = 0 if not sig else (1 if r["ratio"] < 1 else -1)
+        o = decide(r["ratio"], pa, margin)
         out[(a, b)] = o
         rows.append(dict(front=front, metric=metric, a=a, b=b, ratio_a_over_b=r["ratio"],
-                         ci_lo=r["ci_lo"], ci_hi=r["ci_hi"], p_ttest=r["p_t"], p_holm=pa,
-                         p_wilcoxon=r["p_w"], outcome=["tie", f"{a} better", f"{b} better"][o]))
+                         ci_lo=r["ci_lo"], ci_hi=r["ci_hi"], median_ratio=r["median_ratio"],
+                         n=r["n"], p_ttest=r["p_t"], p_holm=pa, p_wilcoxon=r["p_w"],
+                         margin=margin, outcome=["tie", f"{a} better", f"{b} better"][o]))
     return out
 
 
-def outcome_threshold(values, rows, front, metric):
+def outcome_threshold(values, margin, rows, front, metric):
     out = {}
     for a, b in combinations(STRATS, 2):
         va, vb = values[a], values[b]
-        rel = (va - vb) / min(va, vb)
-        o = 0 if abs(rel) <= REL_TOL else (1 if va < vb else -1)
+        rel = max(va, vb) / min(va, vb) - 1
+        o = 0 if rel <= margin else (1 if va < vb else -1)
         out[(a, b)] = o
         rows.append(dict(front=front, metric=metric, a=a, b=b, ratio_a_over_b=va / vb,
-                         ci_lo=np.nan, ci_hi=np.nan, p_ttest=np.nan, p_holm=np.nan,
-                         p_wilcoxon=np.nan, outcome=["tie", f"{a} better", f"{b} better"][o]))
+                         ci_lo=np.nan, ci_hi=np.nan, median_ratio=np.nan, n=np.nan,
+                         p_ttest=np.nan, p_holm=np.nan, p_wilcoxon=np.nan,
+                         margin=margin, outcome=["tie", f"{a} better", f"{b} better"][o]))
     return out
 
 
@@ -228,7 +260,9 @@ def front_from(outcomes):
 # ---------------------------------------------------------------------------
 # Build fronts for one variant
 # ---------------------------------------------------------------------------
-def build_fronts(summary="median", remove_outliers=False, rows=None):
+def build_fronts(remove_outliers=False, margin_test=MARGIN, margin_det=MARGIN, rows=None):
+    """margin_test: margin for tested metrics (latency, DML);
+    margin_det: margin for deterministic metrics (storage, reads)."""
     rows = [] if rows is None else rows
     fronts = {}
     defs = []
@@ -252,9 +286,9 @@ def build_fronts(summary="median", remove_outliers=False, rows=None):
         outs = {}
         for metric, kind, data, paired in metrics:
             if kind == "test":
-                outs[metric] = outcome_tested(data, paired, summary, remove_outliers, rows, name, metric)
+                outs[metric] = outcome_tested(data, paired, remove_outliers, margin_test, rows, name, metric)
             else:
-                outs[metric] = outcome_threshold(data, rows, name, metric)
+                outs[metric] = outcome_threshold(data, margin_det, rows, name, metric)
         all_f, all_dom = front_from(list(outs.values()))
         noio_f, noio_dom = front_from([o for m, o in outs.items() if m != "io"])
         fronts[name] = dict(all=all_f, all_dom=all_dom, noio=noio_f, noio_dom=noio_dom)
@@ -307,18 +341,20 @@ for wl in ["tpcc", "tpch"]:
             r = compare(s[st], s["heap"], True) if st != "heap" else dict(ratio=1, ci_lo=1, ci_hi=1)
             lat_rows.append(dict(front=f"{wl}_{cache}", strategy=st,
                                  gm_latency_median_ms=float(s[st].median()),
-                                 ratio_vs_heap=r["ratio"], ci_lo=r["ci_lo"], ci_hi=r["ci_hi"]))
+                                 ratio_vs_heap=r["ratio"], ci_lo=r["ci_lo"], ci_hi=r["ci_hi"],
+                                 median_ratio_vs_heap=r.get("median_ratio", 1)))
 lat_m, _, _ = mixed_series()
 for st in STRATS:
     r = compare(lat_m[st], lat_m["heap"], False) if st != "heap" else dict(ratio=1, ci_lo=1, ci_hi=1)
     lat_rows.append(dict(front="tpch_mixed", strategy=st, gm_latency_median_ms=float(lat_m[st].median()),
-                         ratio_vs_heap=r["ratio"], ci_lo=r["ci_lo"], ci_hi=r["ci_hi"]))
+                         ratio_vs_heap=r["ratio"], ci_lo=r["ci_lo"], ci_hi=r["ci_hi"],
+                         median_ratio_vs_heap=r.get("median_ratio", 1)))
 pd.DataFrame(lat_rows).to_csv(OUT / "latency_geomean_vs_heap.csv", index=False)
 
 # ---------------------------------------------------------------------------
 # Main fronts + pairwise table
 # ---------------------------------------------------------------------------
-main_fronts, pair_rows = build_fronts("median", False)
+main_fronts, pair_rows = build_fronts(False, MARGIN, MARGIN)
 pd.DataFrame(pair_rows).to_csv(OUT / "pairwise_comparisons.csv", index=False)
 
 front_rows = []
@@ -333,19 +369,56 @@ pd.DataFrame(front_rows).to_csv(OUT / "pareto_fronts.csv", index=False)
 # ---------------------------------------------------------------------------
 # B8 sensitivity
 # ---------------------------------------------------------------------------
+RULES = {"significance only (original)": (0.0, OLD_REL_TOL),
+         "5% margin": (0.05, 0.05),
+         "10% margin": (0.10, 0.10)}
 sens = []
-for summ in ["median", "mean"]:
+for rule, (m_test, m_det) in RULES.items():
     for rem in [False, True]:
-        f, _ = build_fronts(summ, rem)
+        f, _ = build_fronts(rem, m_test, m_det)
         for name, v in f.items():
             for kind in ["all", "noio"]:
-                sens.append(dict(front=name, metrics=kind, summary=summ, outliers_removed=rem,
+                sens.append(dict(front=name, metrics=kind, rule=rule, outliers_removed=rem,
                                  pareto_front=", ".join(v[kind])))
 sens = pd.DataFrame(sens)
 stab = (sens.groupby(["front", "metrics"])["pareto_front"].nunique()
-        .reset_index(name="distinct_fronts_across_4_variants"))
+        .reset_index(name="distinct_fronts_across_6_variants"))
+sens_wide = sens.pivot_table(index=["front", "metrics"], columns=["rule", "outliers_removed"],
+                             values="pareto_front", aggfunc="first")
 sens.to_csv(OUT / "sensitivity_fronts.csv", index=False)
 stab.to_csv(OUT / "sensitivity_stability.csv", index=False)
+
+# ---------------------------------------------------------------------------
+# B9: per-query tests, Holm within each workload x cache block
+# ---------------------------------------------------------------------------
+pq_rows = []
+for (wl, cache), dwc in reads.groupby(["workload", "cache"]):
+    block = []
+    for q in sorted(dwc.query_name.unique()):
+        dq = dwc[dwc.query_name == q]
+        ser = {st: dq[dq.strategy == st].set_index("round_no")["elapsed_ms"].sort_index() for st in STRATS}
+        for a, b in combinations(STRATS, 2):
+            r = compare(ser[a], ser[b], True)
+            block.append(dict(workload=wl, cache=cache, query_name=q, a=a, b=b,
+                              ratio_a_over_b=r["ratio"], ci_lo=r["ci_lo"], ci_hi=r["ci_hi"],
+                              median_ratio=r["median_ratio"], p_ttest=r["p_t"], p_wilcoxon=r["p_w"]))
+    adj = holm([x["p_ttest"] for x in block])
+    for x, pa in zip(block, adj):
+        x["p_holm"] = pa
+        x["sig_holm"] = pa < ALPHA
+        o = decide(x["ratio_a_over_b"], pa, MARGIN)
+        x["outcome_with_margin"] = ["tie", f"{x['a']} better", f"{x['b']} better"][o]
+    pq_rows += block
+per_query_tests = pd.DataFrame(pq_rows)
+per_query_tests.to_csv(OUT / "per_query_tests.csv", index=False)
+
+# Check of the paper's Section 4.1 claim: indexed strategy faster than heap for every query
+vs_heap = per_query_tests[per_query_tests.a == "heap"].copy()
+vs_heap["indexed_sig_faster"] = vs_heap.sig_holm & (vs_heap.ratio_a_over_b > 1)
+claim_check = (vs_heap.groupby(["workload", "cache", "b"])["indexed_sig_faster"]
+               .agg(n_queries="size", n_sig_faster="sum").reset_index()
+               .rename(columns={"b": "strategy"}))
+claim_check.to_csv(OUT / "per_query_vs_heap_check.csv", index=False)
 
 # ---------------------------------------------------------------------------
 # B7: deletes in the mixed workload, Q1 mixed vs isolated
@@ -376,10 +449,13 @@ a9_tab.to_csv(OUT / "a9_q18.csv", index=False)
 # Console report
 # ---------------------------------------------------------------------------
 pd.set_option("display.width", 200)
-print("=== Pareto fronts (median, no outlier removal) ===")
+print(f"=== Pareto fronts (margin {MARGIN:.0%} on every metric, no outlier removal) ===")
 print(pd.DataFrame(front_rows).to_string(index=False))
-print("\n=== Sensitivity: distinct fronts across mean/median x with/without outliers ===")
+print("\n=== Sensitivity: fronts per tie rule x outlier removal ===")
+print(sens_wide.to_string())
 print(stab.to_string(index=False))
+print("\n=== Per-query check: indexed strategy significantly faster than heap (Holm) ===")
+print(claim_check.to_string(index=False))
 print("\n=== Geometric-mean latency vs heap ===")
 print(pd.DataFrame(lat_rows).round(3).to_string(index=False))
 print("\n=== Storage ===")
