@@ -1,10 +1,10 @@
-front,metrics,distinct_fronts_across_4_variants
-tpcc_cold,all,1
+front,metrics,distinct_fronts_across_6_variants
+tpcc_cold,all,2
 tpcc_cold,noio,1
 tpcc_warm,all,1
 tpcc_warm,noio,1
-tpch_cold,all,1
-tpch_cold,noio,1
+tpch_cold,all,2
+tpch_cold,noio,2
 tpch_mixed,all,1
 tpch_mixed,noio,1
 tpch_warm,all,1

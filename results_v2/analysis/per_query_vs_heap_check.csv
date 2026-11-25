@@ -1,0 +1,13 @@
+workload,cache,strategy,n_queries,n_sig_faster
+tpcc,cold,ci,3,2
+tpcc,cold,cs,3,3
+tpcc,cold,nci,3,3
+tpcc,warm,ci,3,3
+tpcc,warm,cs,3,3
+tpcc,warm,nci,3,3
+tpch,cold,ci,6,1
+tpch,cold,cs,6,6
+tpch,cold,nci,6,6
+tpch,warm,ci,6,1
+tpch,warm,cs,6,6
+tpch,warm,nci,6,4
