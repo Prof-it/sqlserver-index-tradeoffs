@@ -1,0 +1,15 @@
+Changed database context to 'BenchResults'.
+variant|n|median_elapsed_ms|median_cpu_over_elapsed|min_dop|max_dop|logical_reads|executions_check
+-------|-|-----------------|-----------------------|-------|-------|-------------|----------------
+ci_hashgroup|10|991.22500000000002|3.8702618198678609|4|4|117343|1
+ci_parallelpref|10|1008.242|3.8747955308346702|4|4|117343|1
+heap_chosen|10|1083.8409999999999|3.8866969778072269|4|4|112962|1
+ci_chosen|10|1581.54|0.99772473511611348|1|1|115558|1
+heap_maxdop1|10|2329.3000000000002|0.99984169634953957|1|1|112985|1
+variant|stmt_cost|plan_dop|est_available_dop|non_parallel_reason|last_dop
+-------|---------|--------|-----------------|-------------------|--------
+ci_chosen|97.015100000000004|1|2|NULL|1
+ci_hashgroup|138.958|4|2|NULL|4
+ci_parallelpref|112.333|4|2|NULL|4
+heap_chosen|137.28|4|2|NULL|4
+heap_maxdop1|165.691|0|1|MaxDOPSetToOne|1

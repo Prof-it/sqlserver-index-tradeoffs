@@ -1,0 +1,25 @@
+Changed database context to 'BenchResults'.
+Processed 101648 pages for database 'TPCC_heap', file 'ThesisDB_TPCC' on file 1.
+Processed 2 pages for database 'TPCC_heap', file 'ThesisDB_TPCC_log' on file 1.
+RESTORE DATABASE successfully processed 101650 pages in 9.776 seconds (81.233 MB/sec).
+Processed 101696 pages for database 'TPCC_ci', file 'ThesisDB_TPCC' on file 1.
+Processed 2 pages for database 'TPCC_ci', file 'ThesisDB_TPCC_log' on file 1.
+RESTORE DATABASE successfully processed 101698 pages in 11.219 seconds (70.818 MB/sec).
+Processed 103016 pages for database 'TPCC_nci', file 'ThesisDB_TPCC' on file 1.
+Processed 2 pages for database 'TPCC_nci', file 'ThesisDB_TPCC_log' on file 1.
+RESTORE DATABASE successfully processed 103018 pages in 9.817 seconds (81.982 MB/sec).
+Processed 101904 pages for database 'TPCC_cs', file 'ThesisDB_TPCC' on file 1.
+Processed 2 pages for database 'TPCC_cs', file 'ThesisDB_TPCC_log' on file 1.
+RESTORE DATABASE successfully processed 101906 pages in 11.474 seconds (69.386 MB/sec).
+Processed 170200 pages for database 'TPCH_heap', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_heap', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 170202 pages in 26.653 seconds (49.889 MB/sec).
+Processed 172816 pages for database 'TPCH_ci', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_ci', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 172818 pages in 26.673 seconds (50.618 MB/sec).
+Processed 216464 pages for database 'TPCH_nci', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_nci', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 216466 pages in 30.098 seconds (56.187 MB/sec).
+Processed 180208 pages for database 'TPCH_cs', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_cs', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 180210 pages in 29.074 seconds (48.424 MB/sec).

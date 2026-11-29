@@ -1,0 +1,166 @@
+Changed database context to 'BenchResults'.
+C|run 1 of 20: TPCH_heap, replicate 1   (22:59:01)
+Processed 170200 pages for database 'TPCH_heap', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_heap', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 170202 pages in 26.923 seconds (49.388 MB/sec).
+C|run 2 of 20: TPCH_nci, replicate 1   (23:00:35)
+Processed 216464 pages for database 'TPCH_nci', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_nci', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 216466 pages in 28.598 seconds (59.134 MB/sec).
+C|run 3 of 20: TPCH_nci, replicate 2   (23:01:56)
+Processed 216464 pages for database 'TPCH_nci', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_nci', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 216466 pages in 30.823 seconds (54.866 MB/sec).
+C|run 4 of 20: TPCH_nci, replicate 3   (23:03:19)
+Processed 216464 pages for database 'TPCH_nci', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_nci', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 216466 pages in 27.163 seconds (62.258 MB/sec).
+C|run 5 of 20: TPCH_heap, replicate 2   (23:04:38)
+Processed 170200 pages for database 'TPCH_heap', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_heap', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 170202 pages in 26.355 seconds (50.453 MB/sec).
+C|run 6 of 20: TPCH_heap, replicate 3   (23:06:11)
+Processed 170200 pages for database 'TPCH_heap', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_heap', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 170202 pages in 25.493 seconds (52.159 MB/sec).
+C|run 7 of 20: TPCH_nci, replicate 4   (23:07:46)
+Processed 216464 pages for database 'TPCH_nci', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_nci', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 216466 pages in 30.712 seconds (55.064 MB/sec).
+C|run 8 of 20: TPCH_ci, replicate 1   (23:09:09)
+Processed 172816 pages for database 'TPCH_ci', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_ci', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 172818 pages in 25.422 seconds (53.108 MB/sec).
+C|run 9 of 20: TPCH_cs, replicate 1   (23:10:29)
+Processed 180208 pages for database 'TPCH_cs', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_cs', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 180210 pages in 25.992 seconds (54.166 MB/sec).
+C|run 10 of 20: TPCH_cs, replicate 2   (23:11:26)
+Processed 180208 pages for database 'TPCH_cs', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_cs', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 180210 pages in 25.842 seconds (54.480 MB/sec).
+C|run 11 of 20: TPCH_cs, replicate 3   (23:12:23)
+Processed 180208 pages for database 'TPCH_cs', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_cs', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 180210 pages in 27.484 seconds (51.225 MB/sec).
+C|run 12 of 20: TPCH_ci, replicate 2   (23:13:22)
+Processed 172816 pages for database 'TPCH_ci', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_ci', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 172818 pages in 27.530 seconds (49.042 MB/sec).
+C|run 13 of 20: TPCH_cs, replicate 4   (23:14:44)
+Processed 180208 pages for database 'TPCH_cs', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_cs', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 180210 pages in 26.239 seconds (53.656 MB/sec).
+C|run 14 of 20: TPCH_ci, replicate 3   (23:15:43)
+Processed 172816 pages for database 'TPCH_ci', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_ci', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 172818 pages in 26.056 seconds (51.816 MB/sec).
+C|run 15 of 20: TPCH_ci, replicate 4   (23:17:02)
+Processed 172816 pages for database 'TPCH_ci', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_ci', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 172818 pages in 25.163 seconds (53.655 MB/sec).
+C|run 16 of 20: TPCH_ci, replicate 5   (23:18:21)
+Processed 172816 pages for database 'TPCH_ci', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_ci', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 172818 pages in 25.792 seconds (52.347 MB/sec).
+C|run 17 of 20: TPCH_nci, replicate 5   (23:19:40)
+Processed 216464 pages for database 'TPCH_nci', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_nci', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 216466 pages in 28.727 seconds (58.869 MB/sec).
+C|run 18 of 20: TPCH_heap, replicate 4   (23:21:01)
+Processed 170200 pages for database 'TPCH_heap', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_heap', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 170202 pages in 24.926 seconds (53.345 MB/sec).
+C|run 19 of 20: TPCH_cs, replicate 5   (23:22:36)
+Processed 180208 pages for database 'TPCH_cs', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_cs', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 180210 pages in 26.662 seconds (52.804 MB/sec).
+C|run 20 of 20: TPCH_heap, replicate 5   (23:23:34)
+Processed 170200 pages for database 'TPCH_heap', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_heap', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 170202 pages in 24.066 seconds (55.252 MB/sec).
+Restoring all four copies...
+Processed 170200 pages for database 'TPCH_heap', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_heap', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 170202 pages in 25.411 seconds (52.327 MB/sec).
+Processed 172816 pages for database 'TPCH_ci', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_ci', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 172818 pages in 25.998 seconds (51.932 MB/sec).
+Processed 216464 pages for database 'TPCH_nci', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_nci', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 216466 pages in 31.700 seconds (53.348 MB/sec).
+Processed 180208 pages for database 'TPCH_cs', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_cs', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 180210 pages in 27.763 seconds (50.710 MB/sec).
+test|strategy|n_rows|min_op_count|max_op_count
+----|--------|------|------------|------------
+mixed5|ci|100|NULL|NULL
+mixed5|cs|100|NULL|NULL
+mixed5|heap|100|NULL|NULL
+mixed5|nci|100|NULL|NULL
+mixed5_dml|ci|50|8|8
+mixed5_dml|cs|50|8|8
+mixed5_dml|heap|50|8|8
+mixed5_dml|nci|50|8|8
+strategy|rep|part|median_elapsed_ms_loops_2_10
+--------|---|----|----------------------------
+ci|1|DML|0.438
+ci|1|Q1|3387.4690000000001
+ci|1|Q6|282.33800000000002
+ci|2|DML|0.5
+ci|2|Q1|3386.6190000000001
+ci|2|Q6|283.596
+ci|3|DML|0.41899999999999998
+ci|3|Q1|3249.7979999999998
+ci|3|Q6|281.94999999999999
+ci|4|DML|0.42399999999999999
+ci|4|Q1|3298.7069999999999
+ci|4|Q6|282.827
+ci|5|DML|0.41999999999999998
+ci|5|Q1|3265.2089999999998
+ci|5|Q6|280.654
+cs|1|DML|1317.421
+cs|1|Q1|405.39999999999998
+cs|1|Q6|48.857999999999997
+cs|2|DML|1310.3920000000001
+cs|2|Q1|391.40800000000002
+cs|2|Q6|48.454000000000001
+cs|3|DML|1312.0640000000001
+cs|3|Q1|432.20600000000002
+cs|3|Q6|52.316000000000003
+cs|4|DML|1309.53
+cs|4|Q1|432.43799999999999
+cs|4|Q6|52.286999999999999
+cs|5|DML|1326.289
+cs|5|Q1|331.52999999999997
+cs|5|Q6|41.115000000000002
+heap|1|DML|1334.6279999999999
+heap|1|Q1|3193.0970000000002
+heap|1|Q6|412.35899999999998
+heap|2|DML|1332.329
+heap|2|Q1|3143.6120000000001
+heap|2|Q6|408.56799999999998
+heap|3|DML|1390.135
+heap|3|Q1|3472.3409999999999
+heap|3|Q6|413.75900000000001
+heap|4|DML|1367.771
+heap|4|Q1|3336.0259999999998
+heap|4|Q6|447.75299999999999
+heap|5|DML|1335.799
+heap|5|Q1|3201.54
+heap|5|Q6|408.10599999999999
+nci|1|DML|678.60299999999995
+nci|1|Q1|2951.8580000000002
+nci|1|Q6|62.747
+nci|2|DML|682.279
+nci|2|Q1|2946.587
+nci|2|Q6|63.534999999999997
+nci|3|DML|681.73699999999997
+nci|3|Q1|2918.9459999999999
+nci|3|Q6|62.328000000000003
+nci|4|DML|681.774
+nci|4|Q1|2894.0509999999999
+nci|4|Q6|62.93
+nci|5|DML|682.54200000000003
+nci|5|Q1|2894.0900000000001
+nci|5|Q6|62.323999999999998
