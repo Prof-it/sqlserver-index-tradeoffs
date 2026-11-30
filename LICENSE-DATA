@@ -1,6 +1,7 @@
-The data in this repository (everything under results_v2/: raw measurement
-CSV files, execution plans and analysis outputs) is licensed under the
-Creative Commons Attribution 4.0 International licence (CC BY 4.0).
+The data in this repository (everything under results_v2/ and
+followup/results_followup/: raw measurement CSV files, logs, execution plans
+and analysis outputs) is licensed under the Creative Commons Attribution 4.0
+International licence (CC BY 4.0).
 
 Copyright (c) 2026 Aaron Agyapong and Dr. Tianxiang Lu
 

@@ -13,7 +13,7 @@ cost, storage and logical reads. It then computes Pareto fronts over these
 metrics, with an explicit rule for when two strategies count as tied.
 
 The work is based on Aaron Agyapong's bachelor thesis at IU International
-University of Applied Sciences, supervised by Tianxiang Lu. The experiments
+University of Applied Sciences, supervised by Dr. Tianxiang Lu. The experiments
 were re-run and the analysis revised for the article.
 
 ## Repository layout
@@ -197,7 +197,7 @@ trademarks of the Transaction Processing Performance Council.
 - **Code** (the `*.sql` and `*.ps1` scripts, including `followup/`, and `analysis/`): MIT licence, see [`LICENSE`](LICENSE).
 - **Data** (everything under `results_v2/` and `followup/results_followup/`): Creative Commons Attribution 4.0 International, see [`LICENSE-DATA`](LICENSE-DATA).
 
-Copyright © 2026 Aaron Agyapong and Tianxiang Lu.
+Copyright © 2026 Aaron Agyapong and Dr. Tianxiang Lu.
 
 ## Citation
 
