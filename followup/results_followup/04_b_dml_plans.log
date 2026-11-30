@@ -1,0 +1,61 @@
+Changed database context to 'BenchResults'.
+UPDATE key 2992000, new key 6000001
+Processed 170200 pages for database 'TPCH_heap', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_heap', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 170202 pages in 27.779 seconds (47.867 MB/sec).
+Processed 172816 pages for database 'TPCH_ci', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_ci', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 172818 pages in 26.298 seconds (51.339 MB/sec).
+Processed 216464 pages for database 'TPCH_nci', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_nci', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 216466 pages in 31.873 seconds (53.058 MB/sec).
+Processed 180208 pages for database 'TPCH_cs', file 'ThesisDB_TPCH' on file 1.
+Processed 2 pages for database 'TPCH_cs', file 'ThesisDB_TPCH_log' on file 1.
+RESTORE DATABASE successfully processed 180210 pages in 29.450 seconds (47.806 MB/sec).
+strategy|query_name|node_id|physical_op|logical_op|exec_mode|object_index|index_kind|storage|actual_rows|actual_rows_read|last_logical_reads
+--------|----------|-------|-----------|----------|---------|------------|----------|-------|-----------|----------------|------------------
+heap|insert|0|Table Insert|Insert|Row|NULL|Heap|RowStore|1.0|0.0|28
+heap|update|0|Table Update|Update|Row|NULL|Heap|RowStore|1.0|0.0|112971
+heap|update|1|Compute Scalar|Compute Scalar|Row|NULL|NULL|NULL|0.0|0.0|112971
+heap|update|2|Parallelism|Gather Streams|Row|NULL|NULL|NULL|1.0|0.0|112971
+heap|update|3|Table Scan|Table Scan|Row|NULL|Heap|RowStore|1.0|0.0|112971
+heap|delete|0|Table Delete|Delete|Row|NULL|Heap|RowStore|1.0|0.0|112966
+heap|delete|1|Parallelism|Gather Streams|Row|NULL|NULL|NULL|1.0|0.0|112966
+heap|delete|2|Table Scan|Table Scan|Row|NULL|Heap|RowStore|1.0|0.0|112966
+ci|insert|0|Clustered Index Insert|Insert|Row|[idx_clustered]|Clustered|RowStore|1.0|0.0|5
+ci|update|0|Clustered Index Update|Update|Row|[idx_clustered]|Clustered|RowStore|1.0|0.0|5
+ci|delete|0|Clustered Index Delete|Delete|Row|[idx_clustered]|Clustered|RowStore|1.0|0.0|6
+nci|insert|0|Table Insert|Insert|Row|[idx_nonclustered]|Heap|RowStore|1.0|0.0|57
+nci|update|1|Table Update|Update|Row|[idx_nonclustered]|Heap|RowStore|1.0|0.0|46737
+nci|update|2|Compute Scalar|Compute Scalar|Row|NULL|NULL|NULL|1.0|0.0|46737
+nci|update|3|Compute Scalar|Compute Scalar|Row|NULL|NULL|NULL|0.0|0.0|46737
+nci|update|4|Compute Scalar|Compute Scalar|Row|NULL|NULL|NULL|0.0|0.0|46737
+nci|update|5|Parallelism|Gather Streams|Row|NULL|NULL|NULL|1.0|0.0|46737
+nci|update|6|Index Scan|Index Scan|Row|[idx_nonclustered]|NonClustered|RowStore|1.0|0.0|46737
+nci|delete|0|Table Delete|Delete|Row|[idx_nonclustered]|Heap|RowStore|1.0|0.0|46734
+nci|delete|1|Parallelism|Gather Streams|Row|NULL|NULL|NULL|1.0|0.0|46734
+nci|delete|2|Index Scan|Index Scan|Row|[idx_nonclustered]|NonClustered|RowStore|1.0|0.0|46734
+cs|insert|0|Table Insert|Insert|Row|[idx_columnstore]|Heap|RowStore|1.0|0.0|91
+cs|update|1|Table Update|Update|Row|[idx_columnstore]|Heap|RowStore|1.0|0.0|113001
+cs|update|2|Compute Scalar|Compute Scalar|Row|NULL|NULL|NULL|1.0|0.0|113001
+cs|update|3|Compute Scalar|Compute Scalar|Row|NULL|NULL|NULL|0.0|0.0|113001
+cs|update|4|Compute Scalar|Compute Scalar|Row|NULL|NULL|NULL|0.0|0.0|113001
+cs|update|5|Parallelism|Gather Streams|Row|NULL|NULL|NULL|1.0|0.0|113001
+cs|update|6|Table Scan|Table Scan|Row|NULL|Heap|RowStore|1.0|0.0|113001
+cs|delete|0|Table Delete|Delete|Row|[idx_columnstore]|Heap|RowStore|1.0|0.0|112971
+cs|delete|1|Parallelism|Gather Streams|Row|NULL|NULL|NULL|1.0|0.0|112971
+cs|delete|2|Table Scan|Table Scan|Row|NULL|Heap|RowStore|1.0|0.0|112971
+strategy|query_name|executions|elapsed_ms|logical_reads
+--------|----------|----------|----------|-------------
+heap|insert|1|1.081|28
+heap|update|1|339.759|112971
+heap|delete|1|327.281|112966
+ci|insert|1|.425|5
+ci|update|1|.116|5
+ci|delete|1|.091|6
+nci|insert|1|31.509|57
+nci|update|1|766.945|46737
+nci|delete|1|166.770|46734
+cs|insert|1|19.683|91
+cs|update|1|1788.569|113001
+cs|delete|1|330.234|112971

@@ -1,0 +1,22 @@
+Changed database context to 'BenchResults'.
+db|backup_file|file_exists
+--|-----------|-----------
+TPCC_ci|C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\Backup\TPCC_ci_clean.bak|1
+TPCC_cs|C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\Backup\TPCC_cs_clean.bak|1
+TPCC_heap|C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\Backup\TPCC_heap_clean.bak|1
+TPCC_nci|C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\Backup\TPCC_nci_clean.bak|1
+TPCH_ci|C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\Backup\TPCH_ci_clean.bak|1
+TPCH_cs|C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\Backup\TPCH_cs_clean.bak|1
+TPCH_heap|C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\Backup\TPCH_heap_clean.bak|1
+TPCH_nci|C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\Backup\TPCH_nci_clean.bak|1
+driver_object|status
+-------------|------
+queries|ok
+mixed_keys|ok
+usp_restore|ok
+usp_cold_reset|ok
+usp_measure|ok
+usp_measure_dml|ok
+check_item|status
+----------|------
+usp_measure accepts @loop_no|ok

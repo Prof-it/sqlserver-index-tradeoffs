@@ -1,8 +1,9 @@
 """
 Part B analysis: statistics and Pareto fronts for the index-strategy benchmark.
 
-Reads the raw result files in results_v2/ and writes every table the paper
-needs to results_v2/analysis/. Run from the repository root:
+Reads the raw result files in results_v2/ and the follow-up results in
+followup/results_followup/, and writes every table the paper needs to
+results_v2/analysis/. Run from the repository root:
 
     python analysis/analysis.py [--margin 0.05]
 
@@ -17,22 +18,31 @@ Implements the decisions of Part B:
   B3  Latency = geometric mean over query types, for every workload.
   B4  I/O = total logical reads per workload (sum over query types).
   B5  Paired t-test on log values, paired by round (A5 interleaving); Welch's
-      t-test for the mixed workload (strategies not interleaved). Holm-Bonferroni
-      correction over the 6 strategy pairs of one metric in one front.
-      The effect estimate matches the test: geometric mean of the paired
-      ratios with a t-based 95% CI on the log scale (mixed: ratio of geometric
-      means with a Welch CI). The ratio of medians is kept as a descriptive
-      column. Wilcoxon signed-rank test as a robustness check.
-      Caveat: the mixed workload is one run per strategy; its loops are not
-      independent replicates, so its tests are indicative only.
-  B6  Mixed workload: loop 1 is a declared warm-up and excluded for every
-      strategy; the 1.5xIQR rule is applied only to loops 2-10.
+      t-test for the mixed workload, whose unit of analysis is the replicate
+      (B6). Holm-Bonferroni correction over the 6 strategy pairs of one metric
+      in one front. The effect estimate matches the test: geometric mean of
+      the paired ratios with a t-based 95% CI on the log scale (mixed: ratio of
+      geometric means with a Welch CI). The ratio of medians is kept as a
+      descriptive column. Wilcoxon signed-rank / Mann-Whitney test as a
+      robustness check.
+  B6  Mixed workload: five independent replicates per strategy (review point
+      2c; followup/results_followup/mixed_replicates.csv, test = 'mixed5' /
+      'mixed5_dml', round_no = replicate). Loop 1 of every replicate is a
+      declared warm-up and excluded; each replicate is summarised by its median
+      over loops 2-10 (latency: per-loop geometric mean of Q6 and Q1; DML:
+      ms per operation; I/O: per-loop logical reads of Q6 + Q1), and the five
+      replicate values per strategy are compared. The original single run
+      (results_v2/tpch_mixed.csv) is no longer used.
   B7  Counts the rows the mixed workload deletes and compares Q1 / storage.
   B8  Sensitivity: fronts recomputed for three tie rules (the original
       significance-only rule with 5% for storage/reads; 5% margin everywhere;
       10% margin everywhere), each with and without 1.5xIQR outlier removal.
   B9  Per-query tests: all 6 strategy pairs for every query, cache state and
       workload, Holm-corrected within each workload x cache block.
+  B10 Follow-up measurements (followup/results_followup/x_results.csv):
+      L6 plan variants in one session (review point 2a; replaces the earlier
+      A9 table) and the cold/warm logical reads of the columnstore and the
+      covering index (review point 2e).
 """
 
 import argparse
@@ -45,6 +55,7 @@ from scipy import stats
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "results_v2"
+FU = ROOT / "followup" / "results_followup"
 OUT = RES / "analysis"
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -60,8 +71,8 @@ MARGIN = ARGS.margin    # B2: one margin for all metrics
 OLD_REL_TOL = 0.05      # original rule: 5% for storage and reads only (B8 baseline)
 
 
-def load(name):
-    return pd.read_csv(RES / name, encoding="utf-8-sig", na_values=["NULL"])
+def load(name, folder=RES):
+    return pd.read_csv(folder / name, encoding="utf-8-sig", na_values=["NULL"])
 
 
 # ---------------------------------------------------------------------------
@@ -69,9 +80,11 @@ def load(name):
 # ---------------------------------------------------------------------------
 reads = pd.concat([load("tpcc_reads.csv"), load("tpch_reads.csv")])
 dml = pd.concat([load("tpcc_dml.csv"), load("tpch_dml.csv")])
-mixed = load("tpch_mixed.csv")
+mixed = load("mixed_replicates.csv", FU)          # B6: five replicates per strategy
+mixed = mixed[mixed.test.isin(["mixed5", "mixed5_dml"])].rename(columns={"round_no": "rep"})
+mixed["test"] = mixed["test"].map({"mixed5": "mixed", "mixed5_dml": "mixed_dml"})
 storage = load("storage.csv")
-a9 = load("a9_q18_maxdop1.csv")
+followup = load("x_results.csv", FU)               # B10
 
 
 def kb(x):
@@ -119,16 +132,28 @@ def dml_series(workload, test):
             for st in STRATS}
 
 
-def mixed_series():
-    """B6: loops 2-10 only."""
+def mixed_replicates():
+    """B6: one row per strategy and replicate, each the median over loops 2-10."""
     m = mixed[mixed.loop_no >= 2]
     q = m[m.test == "mixed"]
-    lat = q.groupby(["strategy", "loop_no"])["elapsed_ms"].apply(gmean)
-    io = q.groupby(["strategy", "loop_no"])["logical_reads"].sum()
-    d = m[m.test == "mixed_dml"].set_index(["strategy", "loop_no"])["ms_per_op"]
-    return ({st: lat[st] for st in STRATS},
-            {st: d[st] for st in STRATS},
-            {st: float(io[st].median()) for st in STRATS})
+    loop_lat = q.groupby(["strategy", "rep", "loop_no"])["elapsed_ms"].apply(gmean)
+    loop_io = q.groupby(["strategy", "rep", "loop_no"])["logical_reads"].sum()
+    d = m[m.test == "mixed_dml"]
+    return pd.DataFrame({
+        "gm_latency_ms": loop_lat.groupby(["strategy", "rep"]).median(),
+        "q6_ms": q[q.query_name == "Q6"].groupby(["strategy", "rep"])["elapsed_ms"].median(),
+        "q1_ms": q[q.query_name == "Q1"].groupby(["strategy", "rep"])["elapsed_ms"].median(),
+        "dml_ms_per_op": d.groupby(["strategy", "rep"])["ms_per_op"].median(),
+        "logical_reads_q6_q1": loop_io.groupby(["strategy", "rep"]).median(),
+    })
+
+
+def mixed_series():
+    """B6: replicate-level series (unpaired, n = 5 per strategy)."""
+    r = mixed_replicates()
+    return ({st: r.loc[st, "gm_latency_ms"] for st in STRATS},
+            {st: r.loc[st, "dml_ms_per_op"] for st in STRATS},
+            {st: float(r.loc[st, "logical_reads_q6_q1"].median()) for st in STRATS})
 
 
 def storage_of(workload):
@@ -320,13 +345,18 @@ dml_summary = (dml.groupby(["workload", "test", "strategy"])
 dml_summary.to_csv(OUT / "dml_summary.csv", index=False)
 
 m2 = mixed[mixed.loop_no >= 2]
-mixed_summary = (m2.assign(item=np.where(m2.test == "mixed_dml", "DML", m2.query_name))
-                 .groupby(["item", "strategy"])
-                 .agg(n=("elapsed_ms", "size"), median_elapsed_ms=("elapsed_ms", "median"),
-                      median_ms_per_op=("ms_per_op", "median"), q1=("elapsed_ms", q25),
-                      q3=("elapsed_ms", q75))
-                 .reset_index())
-mixed_loop1 = mixed[mixed.loop_no == 1][["test", "strategy", "query_name", "elapsed_ms", "physical_reads"]]
+mixed_rep = mixed_replicates()
+mixed_rep.reset_index().to_csv(OUT / "mixed_replicates_loops2_10.csv", index=False)
+mixed_summary = (mixed_rep.groupby("strategy")
+                 .agg(n_replicates=("gm_latency_ms", "size"),
+                      q6_ms=("q6_ms", "median"), q1_ms=("q1_ms", "median"),
+                      gm_latency_ms=("gm_latency_ms", "median"),
+                      gm_latency_min=("gm_latency_ms", "min"), gm_latency_max=("gm_latency_ms", "max"),
+                      dml_ms_per_op=("dml_ms_per_op", "median"),
+                      dml_min=("dml_ms_per_op", "min"), dml_max=("dml_ms_per_op", "max"),
+                      logical_reads_q6_q1=("logical_reads_q6_q1", "median"))
+                 .reindex(STRATS).reset_index())
+mixed_loop1 = mixed[mixed.loop_no == 1][["test", "strategy", "rep", "query_name", "elapsed_ms", "physical_reads"]]
 mixed_summary.to_csv(OUT / "mixed_summary_loops2_10.csv", index=False)
 mixed_loop1.to_csv(OUT / "mixed_loop1_warmup.csv", index=False)
 
@@ -423,27 +453,54 @@ claim_check.to_csv(OUT / "per_query_vs_heap_check.csv", index=False)
 # ---------------------------------------------------------------------------
 # B7: deletes in the mixed workload, Q1 mixed vs isolated
 # ---------------------------------------------------------------------------
-dels_per_strategy = 10   # one DELETE per loop, 10 loops (design of usp_run_mixed)
+dels_per_strategy = 10   # per replicate: one DELETE per loop, 10 loops (design of usp_run_mixed)
 ins_per_strategy = 40
 b7 = []
 for st in STRATS:
     q1_iso = reads[(reads.workload == "tpch") & (reads.cache == "warm") &
                    (reads.query_name == "Q1") & (reads.strategy == st)]["elapsed_ms"]
-    q1_mix = m2[(m2.query_name == "Q1") & (m2.strategy == st)]["elapsed_ms"]
-    b7.append(dict(strategy=st, rows_deleted=dels_per_strategy, rows_inserted=ins_per_strategy,
+    q1_mix = mixed_rep.loc[st, "q1_ms"]          # one value per replicate
+    b7.append(dict(strategy=st, rows_deleted_per_replicate=dels_per_strategy,
+                   rows_inserted_per_replicate=ins_per_strategy,
                    q1_isolated_warm_median_ms=q1_iso.median(), q1_mixed_median_ms=q1_mix.median(),
                    mixed_over_isolated=q1_mix.median() / q1_iso.median(),
+                   mixed_over_isolated_min=q1_mix.min() / q1_iso.median(),
+                   mixed_over_isolated_max=q1_mix.max() / q1_iso.median(),
                    welch_p=stats.ttest_ind(np.log(q1_mix), np.log(q1_iso), equal_var=False).pvalue))
 pd.DataFrame(b7).to_csv(OUT / "b7_mixed_vs_isolated_q1.csv", index=False)
 
-# A9 summary
-q18 = reads[(reads.workload == "tpch") & (reads.cache == "warm") & (reads.query_name == "Q18")]
-a9_tab = pd.DataFrame([
-    dict(variant="heap, MAXDOP 4", median_ms=q18[q18.strategy == "heap"].elapsed_ms.median()),
-    dict(variant="clustered, serial (chosen)", median_ms=q18[q18.strategy == "ci"].elapsed_ms.median()),
-    dict(variant="heap, MAXDOP 1", median_ms=a9.elapsed_ms.median()),
-])
+# ---------------------------------------------------------------------------
+# B10a: L6 plan variants, one session, 10 interleaved rounds (review point 2a)
+# ---------------------------------------------------------------------------
+a = followup[followup.test == "a_l6"]
+lat6 = a.pivot(index="round_no", columns="variant", values="elapsed_ms")
+cpu6 = a.pivot(index="round_no", columns="variant", values="cpu_ms")
+VARIANTS = ["heap_chosen", "ci_chosen", "heap_maxdop1", "ci_hashgroup", "ci_parallelpref"]
+a_rows = []
+for v in VARIANTS:
+    r = compare(lat6[v], lat6["heap_chosen"], True) if v != "heap_chosen" else \
+        dict(ratio=1.0, ci_lo=1.0, ci_hi=1.0, p_t=np.nan)
+    sub = a[a.variant == v]
+    a_rows.append(dict(variant=v, n=len(sub), median_ms=lat6[v].median(),
+                       ratio_vs_heap_chosen=r["ratio"], ci_lo=r["ci_lo"], ci_hi=r["ci_hi"], p_ttest=r["p_t"],
+                       dop_min=sub.dop.min(), dop_max=sub.dop.max(),
+                       median_cpu_over_elapsed=(cpu6[v] / lat6[v]).median(),
+                       median_logical_reads=sub.logical_reads.median(),
+                       max_physical_reads=sub.physical_reads.max()))
+a9_tab = pd.DataFrame(a_rows)
 a9_tab.to_csv(OUT / "a9_q18.csv", index=False)
+
+# ---------------------------------------------------------------------------
+# B10b: cold vs warm logical reads, columnstore and covering index (review point 2e)
+# ---------------------------------------------------------------------------
+e = followup[followup.test == "e_reads"]
+e_tab = (e.pivot_table(index=["db_name", "query_name", "round_no"], columns="cache", values="logical_reads")
+          .assign(cold_over_warm=lambda x: x.cold / x.warm)
+          .groupby(["db_name", "query_name"])
+          .agg(cold=("cold", "median"), warm=("warm", "median"),
+               ratio_min=("cold_over_warm", "min"), ratio_max=("cold_over_warm", "max"))
+          .reset_index())
+e_tab.to_csv(OUT / "e_columnstore_reads_cold_warm.csv", index=False)
 
 # ---------------------------------------------------------------------------
 # Console report
@@ -464,5 +521,9 @@ print("\n=== DML ===")
 print(dml_summary.round(4).to_string(index=False))
 print("\n=== B7 ===")
 print(pd.DataFrame(b7).round(3).to_string(index=False))
-print("\n=== A9 ===")
-print(a9_tab.round(1).to_string(index=False))
+print("\n=== Mixed workload, per replicate (loops 2-10) ===")
+print(mixed_rep.round(3).to_string())
+print("\n=== L6 plan variants (B10a) ===")
+print(a9_tab.round(3).to_string(index=False))
+print("\n=== Cold vs warm logical reads (B10b) ===")
+print(e_tab.round(2).to_string(index=False))

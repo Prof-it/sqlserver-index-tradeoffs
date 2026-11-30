@@ -44,39 +44,29 @@ FROM orders;
 -- RUN ONCE ONLY. Kept commented out to prevent accidental re-runs.
 
 /*
+-- Data and log files go to the instance's default data folder
+-- (SERVERPROPERTY('InstanceDefaultDataPath')), so no path has to be edited.
+-- Equivalent to RESTORE ... WITH MOVE 'ThesisDB_TPCC' TO '<data folder>\<copy>.mdf',
+-- MOVE 'ThesisDB_TPCC_log' TO '<data folder>\<copy>_log.ldf' for each copy.
 USE master;
 
-RESTORE DATABASE TPCC_heap
-FROM DISK = 'ThesisDB_TPCC_Clean.bak'
-WITH FILE = 1,
-     MOVE 'ThesisDB_TPCC'     TO 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\TPCC_heap.mdf',
-     MOVE 'ThesisDB_TPCC_log' TO 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\TPCC_heap_log.ldf';
-
-
-USE master;
-
-RESTORE DATABASE TPCC_ci
-FROM DISK = 'ThesisDB_TPCC_Clean.bak'
-WITH FILE = 1,
-     MOVE 'ThesisDB_TPCC'     TO 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\TPCC_ci.mdf',
-     MOVE 'ThesisDB_TPCC_log' TO 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\TPCC_ci_log.ldf';
-
-
-USE master;
-
-RESTORE DATABASE TPCC_nci
-FROM DISK = 'ThesisDB_TPCC_Clean.bak'
-WITH FILE = 1,
-     MOVE 'ThesisDB_TPCC'     TO 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\TPCC_nci.mdf',
-     MOVE 'ThesisDB_TPCC_log' TO 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\TPCC_nci_log.ldf';
-
-USE master;
-
-RESTORE DATABASE TPCC_cs
-FROM DISK = 'ThesisDB_TPCC_Clean.bak'
-WITH FILE = 1,
-     MOVE 'ThesisDB_TPCC'     TO 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\TPCC_cs.mdf',
-     MOVE 'ThesisDB_TPCC_log' TO 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\TPCC_cs_log.ldf'; 
+DECLARE @data_dir NVARCHAR(512) = CONVERT(NVARCHAR(512), SERVERPROPERTY('InstanceDefaultDataPath'));
+DECLARE @copy SYSNAME, @restore NVARCHAR(MAX);
+DECLARE copies CURSOR LOCAL FAST_FORWARD FOR
+    SELECT name FROM (VALUES ('TPCC_heap'), ('TPCC_ci'), ('TPCC_nci'), ('TPCC_cs')) AS c(name);
+OPEN copies;
+FETCH NEXT FROM copies INTO @copy;
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    SET @restore = N'RESTORE DATABASE ' + QUOTENAME(@copy)
+        + N' FROM DISK = ''ThesisDB_TPCC_Clean.bak'' WITH FILE = 1,'
+        + N' MOVE ''ThesisDB_TPCC'' TO ''' + @data_dir + @copy + N'.mdf'','
+        + N' MOVE ''ThesisDB_TPCC_log'' TO ''' + @data_dir + @copy + N'_log.ldf'';';
+    EXEC sys.sp_executesql @restore;
+    FETCH NEXT FROM copies INTO @copy;
+END
+CLOSE copies; DEALLOCATE copies;
+GO 
      
 -- Heap: no index, just compact it
 USE TPCC_heap;
@@ -396,31 +386,29 @@ TO DISK = 'ThesisDB_TPCH_Clean.bak'
 WITH CHECKSUM;
 
 -- A5: One database copy per strategy, restored from the clean backup
+-- Data and log files go to the instance's default data folder
+-- (SERVERPROPERTY('InstanceDefaultDataPath')), so no path has to be edited.
+-- Equivalent to RESTORE ... WITH MOVE 'ThesisDB_TPCH' TO '<data folder>\<copy>.mdf',
+-- MOVE 'ThesisDB_TPCH_log' TO '<data folder>\<copy>_log.ldf' for each copy.
 USE master;
 
-RESTORE DATABASE TPCH_heap
-FROM DISK = 'ThesisDB_TPCH_Clean.bak'
-WITH FILE = 1,
-    MOVE 'ThesisDB_TPCH'     TO 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\TPCH_heap.mdf',
-    MOVE 'ThesisDB_TPCH_log' TO 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\TPCH_heap_log.ldf';
-
-RESTORE DATABASE TPCH_ci
-FROM DISK = 'ThesisDB_TPCH_Clean.bak'
-WITH FILE = 1,
-    MOVE 'ThesisDB_TPCH'     TO 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\TPCH_ci.mdf',
-    MOVE 'ThesisDB_TPCH_log' TO 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\TPCH_ci_log.ldf';
-
-RESTORE DATABASE TPCH_nci
-FROM DISK = 'ThesisDB_TPCH_Clean.bak'
-WITH FILE = 1,
-    MOVE 'ThesisDB_TPCH'     TO 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\TPCH_nci.mdf',
-    MOVE 'ThesisDB_TPCH_log' TO 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\TPCH_nci_log.ldf';
-
-RESTORE DATABASE TPCH_cs
-FROM DISK = 'ThesisDB_TPCH_Clean.bak'
-WITH FILE = 1,
-    MOVE 'ThesisDB_TPCH'     TO 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\TPCH_cs.mdf',
-    MOVE 'ThesisDB_TPCH_log' TO 'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\TPCH_cs_log.ldf';
+DECLARE @data_dir NVARCHAR(512) = CONVERT(NVARCHAR(512), SERVERPROPERTY('InstanceDefaultDataPath'));
+DECLARE @copy SYSNAME, @restore NVARCHAR(MAX);
+DECLARE copies CURSOR LOCAL FAST_FORWARD FOR
+    SELECT name FROM (VALUES ('TPCH_heap'), ('TPCH_ci'), ('TPCH_nci'), ('TPCH_cs')) AS c(name);
+OPEN copies;
+FETCH NEXT FROM copies INTO @copy;
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    SET @restore = N'RESTORE DATABASE ' + QUOTENAME(@copy)
+        + N' FROM DISK = ''ThesisDB_TPCH_Clean.bak'' WITH FILE = 1,'
+        + N' MOVE ''ThesisDB_TPCH'' TO ''' + @data_dir + @copy + N'.mdf'','
+        + N' MOVE ''ThesisDB_TPCH_log'' TO ''' + @data_dir + @copy + N'_log.ldf'';';
+    EXEC sys.sp_executesql @restore;
+    FETCH NEXT FROM copies INTO @copy;
+END
+CLOSE copies; DEALLOCATE copies;
+GO
 
 SELECT name FROM sys.databases WHERE name LIKE 'TPCH_%';
 

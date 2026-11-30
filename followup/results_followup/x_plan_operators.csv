@@ -1,0 +1,59 @@
+﻿plan_id,run_id,test,db_name,strategy,variant,query_name,last_logical_reads,last_dop,stmt_cost,plan_dop,est_available_dop,non_parallel_reason,node_id,physical_op,logical_op,exec_mode,subtree_cost,object_table,object_index,index_kind,storage,actual_rows,actual_rows_read
+1,a_2026-11-29T21:44:29,a_plan,TPCH_heap,heap,heap_chosen,L6,112962,4,137.28,4,2,NULL,0,Sort,Sort,Row,137.28,NULL,NULL,NULL,NULL,48.0,0.0
+1,a_2026-11-29T21:44:29,a_plan,TPCH_heap,heap,heap_chosen,L6,112962,4,137.28,4,2,NULL,1,Parallelism,Gather Streams,Row,137.268,NULL,NULL,NULL,NULL,48.0,0.0
+1,a_2026-11-29T21:44:29,a_plan,TPCH_heap,heap,heap_chosen,L6,112962,4,137.28,4,2,NULL,2,Filter,Filter,Row,137.24000000000001,NULL,NULL,NULL,NULL,48.0,0.0
+1,a_2026-11-29T21:44:29,a_plan,TPCH_heap,heap,heap_chosen,L6,112962,4,137.28,4,2,NULL,3,Hash Match,Aggregate,Row,136.88,NULL,NULL,NULL,NULL,1500000.0,0.0
+1,a_2026-11-29T21:44:29,a_plan,TPCH_heap,heap,heap_chosen,L6,112962,4,137.28,4,2,NULL,4,Parallelism,Repartition Streams,Row,98.698499999999996,NULL,NULL,NULL,NULL,5999067.0,0.0
+1,a_2026-11-29T21:44:29,a_plan,TPCH_heap,heap,heap_chosen,L6,112962,4,137.28,4,2,NULL,5,Table Scan,Table Scan,Row,86.956100000000006,[lineitem],NULL,Heap,RowStore,5999067.0,0.0
+2,a_2026-11-29T21:44:29,a_plan,TPCH_ci,ci,ci_chosen,L6,115558,1,97.015100000000004,1,2,NULL,0,Sort,Sort,Row,97.015100000000004,NULL,NULL,NULL,NULL,48.0,0.0
+2,a_2026-11-29T21:44:29,a_plan,TPCH_ci,ci,ci_chosen,L6,115558,1,97.015100000000004,1,2,NULL,1,Filter,Filter,Row,97.002799999999993,NULL,NULL,NULL,NULL,48.0,0.0
+2,a_2026-11-29T21:44:29,a_plan,TPCH_ci,ci,ci_chosen,L6,115558,1,97.015100000000004,1,2,NULL,2,Stream Aggregate,Aggregate,Row,96.282799999999995,NULL,NULL,NULL,NULL,1500000.0,0.0
+2,a_2026-11-29T21:44:29,a_plan,TPCH_ci,ci,ci_chosen,L6,115558,1,97.015100000000004,1,2,NULL,3,Clustered Index Scan,Clustered Index Scan,Row,91.933400000000006,[lineitem],[idx_clustered],Clustered,RowStore,5999067.0,0.0
+3,a_2026-11-29T21:44:29,a_plan,TPCH_heap,heap,heap_maxdop1,L6,112985,1,165.691,0,1,MaxDOPSetToOne,0,Sort,Sort,Row,165.691,NULL,NULL,NULL,NULL,48.0,0.0
+3,a_2026-11-29T21:44:29,a_plan,TPCH_heap,heap,heap_maxdop1,L6,112985,1,165.691,0,1,MaxDOPSetToOne,1,Filter,Filter,Row,165.679,NULL,NULL,NULL,NULL,48.0,0.0
+3,a_2026-11-29T21:44:29,a_plan,TPCH_heap,heap,heap_maxdop1,L6,112985,1,165.691,0,1,MaxDOPSetToOne,2,Hash Match,Aggregate,Row,164.959,NULL,NULL,NULL,NULL,1500000.0,0.0
+3,a_2026-11-29T21:44:29,a_plan,TPCH_heap,heap,heap_maxdop1,L6,112985,1,165.691,0,1,MaxDOPSetToOne,3,Table Scan,Table Scan,Row,90.255600000000001,[lineitem],NULL,Heap,RowStore,5999067.0,0.0
+4,a_2026-11-29T21:44:29,a_plan,TPCH_ci,ci,ci_hashgroup,L6,117343,4,138.958,4,2,NULL,0,Sort,Sort,Row,138.958,NULL,NULL,NULL,NULL,48.0,0.0
+4,a_2026-11-29T21:44:29,a_plan,TPCH_ci,ci,ci_hashgroup,L6,117343,4,138.958,4,2,NULL,1,Parallelism,Gather Streams,Row,138.946,NULL,NULL,NULL,NULL,48.0,0.0
+4,a_2026-11-29T21:44:29,a_plan,TPCH_ci,ci,ci_hashgroup,L6,117343,4,138.958,4,2,NULL,2,Filter,Filter,Row,138.917,NULL,NULL,NULL,NULL,48.0,0.0
+4,a_2026-11-29T21:44:29,a_plan,TPCH_ci,ci,ci_hashgroup,L6,117343,4,138.958,4,2,NULL,3,Hash Match,Aggregate,Row,138.55699999999999,NULL,NULL,NULL,NULL,1500000.0,0.0
+4,a_2026-11-29T21:44:29,a_plan,TPCH_ci,ci,ci_hashgroup,L6,117343,4,138.958,4,2,NULL,4,Parallelism,Repartition Streams,Row,100.376,NULL,NULL,NULL,NULL,5999067.0,0.0
+4,a_2026-11-29T21:44:29,a_plan,TPCH_ci,ci,ci_hashgroup,L6,117343,4,138.958,4,2,NULL,5,Clustered Index Scan,Clustered Index Scan,Row,88.633799999999994,[lineitem],[idx_clustered],Clustered,RowStore,5999067.0,0.0
+5,a_2026-11-29T21:44:29,a_plan,TPCH_ci,ci,ci_parallelpref,L6,117343,4,112.333,4,2,NULL,0,Parallelism,Gather Streams,Row,112.333,NULL,NULL,NULL,NULL,48.0,0.0
+5,a_2026-11-29T21:44:29,a_plan,TPCH_ci,ci,ci_parallelpref,L6,117343,4,112.333,4,2,NULL,1,Sort,Sort,Row,112.304,NULL,NULL,NULL,NULL,48.0,0.0
+5,a_2026-11-29T21:44:29,a_plan,TPCH_ci,ci,ci_parallelpref,L6,117343,4,112.333,4,2,NULL,2,Filter,Filter,Row,112.298,NULL,NULL,NULL,NULL,48.0,0.0
+5,a_2026-11-29T21:44:29,a_plan,TPCH_ci,ci,ci_parallelpref,L6,117343,4,112.333,4,2,NULL,3,Stream Aggregate,Aggregate,Row,111.938,NULL,NULL,NULL,NULL,1500000.0,0.0
+5,a_2026-11-29T21:44:29,a_plan,TPCH_ci,ci,ci_parallelpref,L6,117343,4,112.333,4,2,NULL,4,Parallelism,Repartition Streams,Row,110.71899999999999,NULL,NULL,NULL,NULL,1500277.0,0.0
+5,a_2026-11-29T21:44:29,a_plan,TPCH_ci,ci,ci_parallelpref,L6,117343,4,112.333,4,2,NULL,5,Stream Aggregate,Aggregate,Row,91.136600000000001,NULL,NULL,NULL,NULL,1500277.0,0.0
+5,a_2026-11-29T21:44:29,a_plan,TPCH_ci,ci,ci_parallelpref,L6,117343,4,112.333,4,2,NULL,6,Clustered Index Scan,Clustered Index Scan,Row,88.633799999999994,[lineitem],[idx_clustered],Clustered,RowStore,5999067.0,0.0
+6,b_2026-11-29T21:46:07,b_plan,TPCH_heap,heap,NULL,insert,28,1,1.0002199999999999E-2,1,2,NULL,0,Table Insert,Insert,Row,1.0002199999999999E-2,[lineitem],NULL,Heap,RowStore,1.0,0.0
+7,b_2026-11-29T21:46:07,b_plan,TPCH_heap,heap,NULL,update,112971,4,89.634900000000002,4,2,NULL,0,Table Update,Update,Row,89.634900000000002,[lineitem],NULL,Heap,RowStore,1.0,0.0
+7,b_2026-11-29T21:46:07,b_plan,TPCH_heap,heap,NULL,update,112971,4,89.634900000000002,4,2,NULL,1,Compute Scalar,Compute Scalar,Row,89.624899999999997,NULL,NULL,NULL,NULL,0.0,0.0
+7,b_2026-11-29T21:46:07,b_plan,TPCH_heap,heap,NULL,update,112971,4,89.634900000000002,4,2,NULL,2,Parallelism,Gather Streams,Row,89.624899999999997,NULL,NULL,NULL,NULL,1.0,0.0
+7,b_2026-11-29T21:46:07,b_plan,TPCH_heap,heap,NULL,update,112971,4,89.634900000000002,4,2,NULL,3,Table Scan,Table Scan,Row,86.956800000000001,[lineitem],NULL,Heap,RowStore,1.0,0.0
+8,b_2026-11-29T21:46:07,b_plan,TPCH_heap,heap,NULL,delete,112966,4,89.634900000000002,4,2,NULL,0,Table Delete,Delete,Row,89.634900000000002,[lineitem],NULL,Heap,RowStore,1.0,0.0
+8,b_2026-11-29T21:46:07,b_plan,TPCH_heap,heap,NULL,delete,112966,4,89.634900000000002,4,2,NULL,1,Parallelism,Gather Streams,Row,89.624899999999997,NULL,NULL,NULL,NULL,1.0,0.0
+8,b_2026-11-29T21:46:07,b_plan,TPCH_heap,heap,NULL,delete,112966,4,89.634900000000002,4,2,NULL,2,Table Scan,Table Scan,Row,86.956800000000001,[lineitem],NULL,Heap,RowStore,1.0,0.0
+9,b_2026-11-29T21:46:07,b_plan,TPCH_ci,ci,NULL,insert,5,1,1.0002199999999999E-2,1,2,NULL,0,Clustered Index Insert,Insert,Row,1.0002199999999999E-2,[lineitem],[idx_clustered],Clustered,RowStore,1.0,0.0
+10,b_2026-11-29T21:46:07,b_plan,TPCH_ci,ci,NULL,update,5,1,1.3284199999999999E-2,1,2,NULL,0,Clustered Index Update,Update,Row,1.3284199999999999E-2,[lineitem],[idx_clustered],Clustered,RowStore,1.0,0.0
+11,b_2026-11-29T21:46:07,b_plan,TPCH_ci,ci,NULL,delete,6,1,0.0132841,1,2,NULL,0,Clustered Index Delete,Delete,Row,0.0132841,[lineitem],[idx_clustered],Clustered,RowStore,1.0,0.0
+12,b_2026-11-29T21:46:07,b_plan,TPCH_nci,nci,NULL,insert,57,1,2.0003199999999999E-2,1,2,NULL,0,Table Insert,Insert,Row,2.0003199999999999E-2,[lineitem],[idx_nonclustered],Heap,RowStore,1.0,0.0
+13,b_2026-11-29T21:46:07,b_plan,TPCH_nci,nci,NULL,update,46737,4,40.1738,4,2,NULL,1,Table Update,Update,Row,40.1738,[lineitem],[idx_nonclustered],Heap,RowStore,1.0,0.0
+13,b_2026-11-29T21:46:07,b_plan,TPCH_nci,nci,NULL,update,46737,4,40.1738,4,2,NULL,2,Compute Scalar,Compute Scalar,Row,40.153700000000001,NULL,NULL,NULL,NULL,1.0,0.0
+13,b_2026-11-29T21:46:07,b_plan,TPCH_nci,nci,NULL,update,46737,4,40.1738,4,2,NULL,3,Compute Scalar,Compute Scalar,Row,40.153700000000001,NULL,NULL,NULL,NULL,0.0,0.0
+13,b_2026-11-29T21:46:07,b_plan,TPCH_nci,nci,NULL,update,46737,4,40.1738,4,2,NULL,4,Compute Scalar,Compute Scalar,Row,40.153700000000001,NULL,NULL,NULL,NULL,0.0,0.0
+13,b_2026-11-29T21:46:07,b_plan,TPCH_nci,nci,NULL,update,46737,4,40.1738,4,2,NULL,5,Parallelism,Gather Streams,Row,40.153700000000001,NULL,NULL,NULL,NULL,1.0,0.0
+13,b_2026-11-29T21:46:07,b_plan,TPCH_nci,nci,NULL,update,46737,4,40.1738,4,2,NULL,6,Index Scan,Index Scan,Row,37.485700000000001,[lineitem],[idx_nonclustered],NonClustered,RowStore,1.0,0.0
+14,b_2026-11-29T21:46:07,b_plan,TPCH_nci,nci,NULL,delete,46734,4,40.173699999999997,4,2,NULL,0,Table Delete,Delete,Row,40.173699999999997,[lineitem],[idx_nonclustered],Heap,RowStore,1.0,0.0
+14,b_2026-11-29T21:46:07,b_plan,TPCH_nci,nci,NULL,delete,46734,4,40.173699999999997,4,2,NULL,1,Parallelism,Gather Streams,Row,40.153700000000001,NULL,NULL,NULL,NULL,1.0,0.0
+14,b_2026-11-29T21:46:07,b_plan,TPCH_nci,nci,NULL,delete,46734,4,40.173699999999997,4,2,NULL,2,Index Scan,Index Scan,Row,37.485700000000001,[lineitem],[idx_nonclustered],NonClustered,RowStore,1.0,0.0
+15,b_2026-11-29T21:46:07,b_plan,TPCH_cs,cs,NULL,insert,91,1,2.0003199999999999E-2,1,2,NULL,0,Table Insert,Insert,Row,2.0003199999999999E-2,[lineitem],[idx_columnstore],Heap,RowStore,1.0,0.0
+16,b_2026-11-29T21:46:07,b_plan,TPCH_cs,cs,NULL,update,113001,4,89.644900000000007,4,2,NULL,1,Table Update,Update,Row,89.644900000000007,[lineitem],[idx_columnstore],Heap,RowStore,1.0,0.0
+16,b_2026-11-29T21:46:07,b_plan,TPCH_cs,cs,NULL,update,113001,4,89.644900000000007,4,2,NULL,2,Compute Scalar,Compute Scalar,Row,89.624899999999997,NULL,NULL,NULL,NULL,1.0,0.0
+16,b_2026-11-29T21:46:07,b_plan,TPCH_cs,cs,NULL,update,113001,4,89.644900000000007,4,2,NULL,3,Compute Scalar,Compute Scalar,Row,89.624899999999997,NULL,NULL,NULL,NULL,0.0,0.0
+16,b_2026-11-29T21:46:07,b_plan,TPCH_cs,cs,NULL,update,113001,4,89.644900000000007,4,2,NULL,4,Compute Scalar,Compute Scalar,Row,89.624899999999997,NULL,NULL,NULL,NULL,0.0,0.0
+16,b_2026-11-29T21:46:07,b_plan,TPCH_cs,cs,NULL,update,113001,4,89.644900000000007,4,2,NULL,5,Parallelism,Gather Streams,Row,89.624899999999997,NULL,NULL,NULL,NULL,1.0,0.0
+16,b_2026-11-29T21:46:07,b_plan,TPCH_cs,cs,NULL,update,113001,4,89.644900000000007,4,2,NULL,6,Table Scan,Table Scan,Row,86.956800000000001,[lineitem],NULL,Heap,RowStore,1.0,0.0
+17,b_2026-11-29T21:46:07,b_plan,TPCH_cs,cs,NULL,delete,112971,4,89.075000000000003,4,2,NULL,0,Table Delete,Delete,Row,89.075000000000003,[lineitem],[idx_columnstore],Heap,RowStore,1.0,0.0
+17,b_2026-11-29T21:46:07,b_plan,TPCH_cs,cs,NULL,delete,112971,4,89.075000000000003,4,2,NULL,1,Parallelism,Gather Streams,Row,89.055000000000007,NULL,NULL,NULL,NULL,1.0,0.0
+17,b_2026-11-29T21:46:07,b_plan,TPCH_cs,cs,NULL,delete,112971,4,89.075000000000003,4,2,NULL,2,Table Scan,Table Scan,Row,86.956800000000001,[lineitem],NULL,Heap,RowStore,1.0,0.0

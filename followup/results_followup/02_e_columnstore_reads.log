@@ -1,0 +1,779 @@
+Changed database context to 'BenchResults'.
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 16440, lob physical reads 14, lob page server reads 0, lob read-ahead reads 45146, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 6667, lob physical reads 1, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 12515, lob physical reads 0, lob page server reads 0, lob read-ahead reads 18645, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 5459, lob physical reads 1, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 7088, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 5707, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|TPCH_cs|Q6|cold|round 1
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 16440, lob physical reads 14, lob page server reads 0, lob read-ahead reads 45146, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+E|qs_logical_reads=17355
+E|TPCH_cs|Q6|wup|round 1
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 7025, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+E|qs_logical_reads=7146
+E|TPCH_cs|Q6|warm|round 1
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 7025, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+E|qs_logical_reads=7146
+E|TPCH_cs|Q14|cold|round 1
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 15610, lob physical reads 17, lob page server reads 0, lob read-ahead reads 43628, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+E|qs_logical_reads=16431
+E|TPCH_cs|Q14|wup|round 1
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 6628, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+E|qs_logical_reads=6751
+E|TPCH_cs|Q14|warm|round 1
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 6628, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+E|qs_logical_reads=6751
+E|TPCH_cs|Q3|cold|round 1
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 21458, lob physical reads 4, lob page server reads 0, lob read-ahead reads 62273, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=22380
+E|TPCH_cs|Q3|wup|round 1
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 9474, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=9621
+E|TPCH_cs|Q3|warm|round 1
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 9474, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=9621
+E|TPCH_cs|Q5|cold|round 1
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 13078, lob physical reads 3, lob page server reads 0, lob read-ahead reads 37295, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=13668
+E|TPCH_cs|Q5|wup|round 1
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 5420, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=5543
+E|TPCH_cs|Q5|warm|round 1
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 5420, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=5543
+E|TPCH_cs|Q1|cold|round 1
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 16581, lob physical reads 42, lob page server reads 0, lob read-ahead reads 45146, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=17892
+E|TPCH_cs|Q1|wup|round 1
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 7088, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=7239
+E|TPCH_cs|Q1|warm|round 1
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 7088, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=7239
+E|TPCH_cs|Q18|cold|round 1
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 13661, lob physical reads 8, lob page server reads 0, lob read-ahead reads 38132, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=14279
+E|TPCH_cs|Q18|wup|round 1
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 5707, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=5854
+E|TPCH_cs|Q18|warm|round 1
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 5707, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=5854
+E|TPCH_cs|Q6|cold|round 2
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 16440, lob physical reads 14, lob page server reads 0, lob read-ahead reads 45146, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+E|qs_logical_reads=17355
+E|TPCH_cs|Q6|wup|round 2
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 7025, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+E|qs_logical_reads=7146
+E|TPCH_cs|Q6|warm|round 2
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 7025, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+E|qs_logical_reads=7146
+E|TPCH_cs|Q14|cold|round 2
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 15610, lob physical reads 17, lob page server reads 0, lob read-ahead reads 43628, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+E|qs_logical_reads=16431
+E|TPCH_cs|Q14|wup|round 2
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 6628, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+E|qs_logical_reads=6751
+E|TPCH_cs|Q14|warm|round 2
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 6628, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+E|qs_logical_reads=6751
+E|TPCH_cs|Q3|cold|round 2
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 21458, lob physical reads 4, lob page server reads 0, lob read-ahead reads 62273, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=22380
+E|TPCH_cs|Q3|wup|round 2
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 9474, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=9621
+E|TPCH_cs|Q3|warm|round 2
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 9474, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=9621
+E|TPCH_cs|Q5|cold|round 2
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 13078, lob physical reads 3, lob page server reads 0, lob read-ahead reads 37295, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=13668
+E|TPCH_cs|Q5|wup|round 2
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 5420, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=5543
+E|TPCH_cs|Q5|warm|round 2
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 5420, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=5543
+E|TPCH_cs|Q1|cold|round 2
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 16581, lob physical reads 42, lob page server reads 0, lob read-ahead reads 45146, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=17892
+E|TPCH_cs|Q1|wup|round 2
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 7088, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=7239
+E|TPCH_cs|Q1|warm|round 2
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 7088, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=7239
+E|TPCH_cs|Q18|cold|round 2
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 13661, lob physical reads 8, lob page server reads 0, lob read-ahead reads 38132, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=14279
+E|TPCH_cs|Q18|wup|round 2
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 5707, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=5854
+E|TPCH_cs|Q18|warm|round 2
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 5707, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=5854
+E|TPCH_cs|Q6|cold|round 3
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 16440, lob physical reads 14, lob page server reads 0, lob read-ahead reads 45146, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+E|qs_logical_reads=17355
+E|TPCH_cs|Q6|wup|round 3
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 7025, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+E|qs_logical_reads=7146
+E|TPCH_cs|Q6|warm|round 3
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 7025, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+E|qs_logical_reads=7146
+E|TPCH_cs|Q14|cold|round 3
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 15610, lob physical reads 17, lob page server reads 0, lob read-ahead reads 43628, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+E|qs_logical_reads=16431
+E|TPCH_cs|Q14|wup|round 3
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 6628, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+E|qs_logical_reads=6751
+E|TPCH_cs|Q14|warm|round 3
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 6628, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+E|qs_logical_reads=6751
+E|TPCH_cs|Q3|cold|round 3
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 21458, lob physical reads 4, lob page server reads 0, lob read-ahead reads 62273, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=22380
+E|TPCH_cs|Q3|wup|round 3
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 9474, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=9621
+E|TPCH_cs|Q3|warm|round 3
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 9474, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=9621
+E|TPCH_cs|Q5|cold|round 3
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 13078, lob physical reads 3, lob page server reads 0, lob read-ahead reads 37295, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=13668
+E|TPCH_cs|Q5|wup|round 3
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 5420, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=5543
+E|TPCH_cs|Q5|warm|round 3
+Table 'lineitem'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 5420, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=5543
+E|TPCH_cs|Q1|cold|round 3
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 16581, lob physical reads 42, lob page server reads 0, lob read-ahead reads 45146, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=17892
+E|TPCH_cs|Q1|wup|round 3
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 7088, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=7239
+E|TPCH_cs|Q1|warm|round 3
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 7088, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=7239
+E|TPCH_cs|Q18|cold|round 3
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 13661, lob physical reads 8, lob page server reads 0, lob read-ahead reads 38132, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=14279
+E|TPCH_cs|Q18|wup|round 3
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 5707, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=5854
+E|TPCH_cs|Q18|warm|round 3
+Table 'lineitem'. Scan count 4, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 5707, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Segment reads 12, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=5854
+Table 'lineitem'. Scan count 5, logical reads 7362, physical reads 3, page server reads 0, read-ahead reads 7031, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 1, logical reads 578, physical reads 2, page server reads 0, read-ahead reads 595, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 5, logical reads 25108, physical reads 0, page server reads 0, read-ahead reads 24311, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 13759, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 5, logical reads 46562, physical reads 0, page server reads 0, read-ahead reads 14321, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 5, logical reads 45847, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 5, logical reads 46722, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|TPCH_nci|Q6|cold|round 1
+Table 'lineitem'. Scan count 5, logical reads 7362, physical reads 3, page server reads 0, read-ahead reads 7031, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=7362
+E|TPCH_nci|Q6|wup|round 1
+Table 'lineitem'. Scan count 5, logical reads 7362, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=7362
+E|TPCH_nci|Q6|warm|round 1
+Table 'lineitem'. Scan count 5, logical reads 7362, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=7362
+E|TPCH_nci|Q14|cold|round 1
+Table 'lineitem'. Scan count 1, logical reads 578, physical reads 3, page server reads 0, read-ahead reads 595, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=578
+E|TPCH_nci|Q14|wup|round 1
+Table 'lineitem'. Scan count 1, logical reads 578, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=578
+E|TPCH_nci|Q14|warm|round 1
+Table 'lineitem'. Scan count 1, logical reads 578, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=578
+E|TPCH_nci|Q3|cold|round 1
+Table 'lineitem'. Scan count 5, logical reads 25124, physical reads 1, page server reads 0, read-ahead reads 24908, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 13759, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=40668
+E|TPCH_nci|Q3|wup|round 1
+Table 'lineitem'. Scan count 5, logical reads 25132, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 13757, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=40748
+E|TPCH_nci|Q3|warm|round 1
+Table 'lineitem'. Scan count 5, logical reads 25132, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 13759, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=40786
+E|TPCH_nci|Q5|cold|round 1
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 5, logical reads 46526, physical reads 1, page server reads 0, read-ahead reads 46262, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=46526
+E|TPCH_nci|Q5|wup|round 1
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 5, logical reads 46538, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=46538
+E|TPCH_nci|Q5|warm|round 1
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 5, logical reads 46550, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=46550
+E|TPCH_nci|Q1|cold|round 1
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 5, logical reads 45839, physical reads 1, page server reads 0, read-ahead reads 45628, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=45839
+E|TPCH_nci|Q1|wup|round 1
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 5, logical reads 45835, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=45835
+E|TPCH_nci|Q1|warm|round 1
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 5, logical reads 45819, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=45819
+E|TPCH_nci|Q18|cold|round 1
+Table 'lineitem'. Scan count 5, logical reads 46678, physical reads 1, page server reads 0, read-ahead reads 46262, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=46678
+E|TPCH_nci|Q18|wup|round 1
+Table 'lineitem'. Scan count 5, logical reads 46714, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=46714
+E|TPCH_nci|Q18|warm|round 1
+Table 'lineitem'. Scan count 5, logical reads 46722, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=46722
+E|TPCH_nci|Q6|cold|round 2
+Table 'lineitem'. Scan count 5, logical reads 7362, physical reads 3, page server reads 0, read-ahead reads 7031, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=7362
+E|TPCH_nci|Q6|wup|round 2
+Table 'lineitem'. Scan count 5, logical reads 7362, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=7362
+E|TPCH_nci|Q6|warm|round 2
+Table 'lineitem'. Scan count 5, logical reads 7362, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=7362
+E|TPCH_nci|Q14|cold|round 2
+Table 'lineitem'. Scan count 1, logical reads 578, physical reads 3, page server reads 0, read-ahead reads 595, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=578
+E|TPCH_nci|Q14|wup|round 2
+Table 'lineitem'. Scan count 1, logical reads 578, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=578
+E|TPCH_nci|Q14|warm|round 2
+Table 'lineitem'. Scan count 1, logical reads 578, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=578
+E|TPCH_nci|Q3|cold|round 2
+Table 'lineitem'. Scan count 5, logical reads 25116, physical reads 1, page server reads 0, read-ahead reads 24908, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 13759, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=40796
+E|TPCH_nci|Q3|wup|round 2
+Table 'lineitem'. Scan count 5, logical reads 25132, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 13759, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=40751
+E|TPCH_nci|Q3|warm|round 2
+Table 'lineitem'. Scan count 5, logical reads 25132, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 13759, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=40710
+E|TPCH_nci|Q5|cold|round 2
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 5, logical reads 46558, physical reads 1, page server reads 0, read-ahead reads 46262, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=46558
+E|TPCH_nci|Q5|wup|round 2
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 5, logical reads 46570, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=46570
+E|TPCH_nci|Q5|warm|round 2
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 5, logical reads 46570, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=46570
+E|TPCH_nci|Q1|cold|round 2
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 5, logical reads 45835, physical reads 1, page server reads 0, read-ahead reads 45628, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=45835
+E|TPCH_nci|Q1|wup|round 2
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 5, logical reads 45835, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=45835
+E|TPCH_nci|Q1|warm|round 2
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 5, logical reads 45835, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=45835
+E|TPCH_nci|Q18|cold|round 2
+Table 'lineitem'. Scan count 5, logical reads 46686, physical reads 1, page server reads 0, read-ahead reads 46262, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=46686
+E|TPCH_nci|Q18|wup|round 2
+Table 'lineitem'. Scan count 5, logical reads 46722, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=46722
+E|TPCH_nci|Q18|warm|round 2
+Table 'lineitem'. Scan count 5, logical reads 46686, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=46686
+E|TPCH_nci|Q6|cold|round 3
+Table 'lineitem'. Scan count 5, logical reads 7362, physical reads 3, page server reads 0, read-ahead reads 7031, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=7362
+E|TPCH_nci|Q6|wup|round 3
+Table 'lineitem'. Scan count 5, logical reads 7362, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=7362
+E|TPCH_nci|Q6|warm|round 3
+Table 'lineitem'. Scan count 5, logical reads 7362, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=7362
+E|TPCH_nci|Q14|cold|round 3
+Table 'lineitem'. Scan count 1, logical reads 578, physical reads 3, page server reads 0, read-ahead reads 595, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=578
+E|TPCH_nci|Q14|wup|round 3
+Table 'lineitem'. Scan count 1, logical reads 578, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=578
+E|TPCH_nci|Q14|warm|round 3
+Table 'lineitem'. Scan count 1, logical reads 578, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=578
+E|TPCH_nci|Q3|cold|round 3
+Table 'lineitem'. Scan count 5, logical reads 25124, physical reads 1, page server reads 0, read-ahead reads 24908, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 13757, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=40658
+E|TPCH_nci|Q3|wup|round 3
+Table 'lineitem'. Scan count 5, logical reads 25132, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 13758, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=40727
+E|TPCH_nci|Q3|warm|round 3
+Table 'lineitem'. Scan count 5, logical reads 25132, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 13758, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=40752
+E|TPCH_nci|Q5|cold|round 3
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 5, logical reads 46562, physical reads 1, page server reads 0, read-ahead reads 46262, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=46562
+E|TPCH_nci|Q5|wup|round 3
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 5, logical reads 46570, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=46570
+E|TPCH_nci|Q5|warm|round 3
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 5, logical reads 46570, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=46570
+E|TPCH_nci|Q1|cold|round 3
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 5, logical reads 45835, physical reads 1, page server reads 0, read-ahead reads 45628, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=45835
+E|TPCH_nci|Q1|wup|round 3
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 5, logical reads 45839, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=45839
+E|TPCH_nci|Q1|warm|round 3
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'lineitem'. Scan count 5, logical reads 45839, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=45839
+E|TPCH_nci|Q18|cold|round 3
+Table 'lineitem'. Scan count 5, logical reads 46674, physical reads 1, page server reads 0, read-ahead reads 46262, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=46674
+E|TPCH_nci|Q18|wup|round 3
+Table 'lineitem'. Scan count 5, logical reads 46722, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=46722
+E|TPCH_nci|Q18|warm|round 3
+Table 'lineitem'. Scan count 5, logical reads 46722, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=46722
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 406, lob physical reads 6, lob page server reads 0, lob read-ahead reads 692, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 227, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 101, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|TPCC_cs|point_lookup|cold|round 1
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 589, lob physical reads 9, lob page server reads 0, lob read-ahead reads 1134, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+E|qs_logical_reads=696
+E|TPCC_cs|point_lookup|wup|round 1
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 232, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+E|qs_logical_reads=244
+E|TPCC_cs|point_lookup|warm|round 1
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 232, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+E|qs_logical_reads=244
+E|TPCC_cs|range_scan|cold|round 1
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 579, lob physical reads 7, lob page server reads 0, lob read-ahead reads 1129, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+E|qs_logical_reads=672
+E|TPCC_cs|range_scan|wup|round 1
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 227, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+E|qs_logical_reads=239
+E|TPCC_cs|range_scan|warm|round 1
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 227, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+E|qs_logical_reads=239
+E|TPCC_cs|aggregation|cold|round 1
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 313, lob physical reads 3, lob page server reads 0, lob read-ahead reads 532, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=376
+E|TPCC_cs|aggregation|wup|round 1
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 101, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=113
+E|TPCC_cs|aggregation|warm|round 1
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 101, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=113
+E|TPCC_cs|point_lookup|cold|round 2
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 589, lob physical reads 9, lob page server reads 0, lob read-ahead reads 1134, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+E|qs_logical_reads=696
+E|TPCC_cs|point_lookup|wup|round 2
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 232, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+E|qs_logical_reads=244
+E|TPCC_cs|point_lookup|warm|round 2
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 232, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+E|qs_logical_reads=244
+E|TPCC_cs|range_scan|cold|round 2
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 579, lob physical reads 7, lob page server reads 0, lob read-ahead reads 1129, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+E|qs_logical_reads=672
+E|TPCC_cs|range_scan|wup|round 2
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 227, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+E|qs_logical_reads=239
+E|TPCC_cs|range_scan|warm|round 2
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 227, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+E|qs_logical_reads=239
+E|TPCC_cs|aggregation|cold|round 2
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 313, lob physical reads 3, lob page server reads 0, lob read-ahead reads 532, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=376
+E|TPCC_cs|aggregation|wup|round 2
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 101, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=113
+E|TPCC_cs|aggregation|warm|round 2
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 101, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=113
+E|TPCC_cs|point_lookup|cold|round 3
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 589, lob physical reads 9, lob page server reads 0, lob read-ahead reads 1134, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+E|qs_logical_reads=696
+E|TPCC_cs|point_lookup|wup|round 3
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 232, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+E|qs_logical_reads=244
+E|TPCC_cs|point_lookup|warm|round 3
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 232, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+E|qs_logical_reads=244
+E|TPCC_cs|range_scan|cold|round 3
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 579, lob physical reads 7, lob page server reads 0, lob read-ahead reads 1129, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+E|qs_logical_reads=672
+E|TPCC_cs|range_scan|wup|round 3
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 227, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+E|qs_logical_reads=239
+E|TPCC_cs|range_scan|warm|round 3
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 227, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+E|qs_logical_reads=239
+E|TPCC_cs|aggregation|cold|round 3
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 313, lob physical reads 3, lob page server reads 0, lob read-ahead reads 532, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=376
+E|TPCC_cs|aggregation|wup|round 3
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 101, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=113
+E|TPCC_cs|aggregation|warm|round 3
+Table 'orders_test'. Scan count 2, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 101, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'orders_test'. Segment reads 1, segment skipped 0.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=113
+Table 'orders_test'. Scan count 1, logical reads 17, physical reads 2, page server reads 0, read-ahead reads 14, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'orders_test'. Scan count 1, logical reads 676, physical reads 1, page server reads 0, read-ahead reads 673, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'orders_test'. Scan count 1, logical reads 1346, physical reads 0, page server reads 0, read-ahead reads 669, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|TPCC_nci|point_lookup|cold|round 1
+Table 'orders_test'. Scan count 1, logical reads 17, physical reads 2, page server reads 0, read-ahead reads 14, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=17
+E|TPCC_nci|point_lookup|wup|round 1
+Table 'orders_test'. Scan count 1, logical reads 17, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=17
+E|TPCC_nci|point_lookup|warm|round 1
+Table 'orders_test'. Scan count 1, logical reads 17, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=17
+E|TPCC_nci|range_scan|cold|round 1
+Table 'orders_test'. Scan count 1, logical reads 676, physical reads 3, page server reads 0, read-ahead reads 673, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=676
+E|TPCC_nci|range_scan|wup|round 1
+Table 'orders_test'. Scan count 1, logical reads 676, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=676
+E|TPCC_nci|range_scan|warm|round 1
+Table 'orders_test'. Scan count 1, logical reads 676, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=676
+E|TPCC_nci|aggregation|cold|round 1
+Table 'orders_test'. Scan count 1, logical reads 1346, physical reads 3, page server reads 0, read-ahead reads 1342, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=1346
+E|TPCC_nci|aggregation|wup|round 1
+Table 'orders_test'. Scan count 1, logical reads 1346, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=1346
+E|TPCC_nci|aggregation|warm|round 1
+Table 'orders_test'. Scan count 1, logical reads 1346, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=1346
+E|TPCC_nci|point_lookup|cold|round 2
+Table 'orders_test'. Scan count 1, logical reads 17, physical reads 2, page server reads 0, read-ahead reads 14, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=17
+E|TPCC_nci|point_lookup|wup|round 2
+Table 'orders_test'. Scan count 1, logical reads 17, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=17
+E|TPCC_nci|point_lookup|warm|round 2
+Table 'orders_test'. Scan count 1, logical reads 17, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=17
+E|TPCC_nci|range_scan|cold|round 2
+Table 'orders_test'. Scan count 1, logical reads 676, physical reads 3, page server reads 0, read-ahead reads 673, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=676
+E|TPCC_nci|range_scan|wup|round 2
+Table 'orders_test'. Scan count 1, logical reads 676, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=676
+E|TPCC_nci|range_scan|warm|round 2
+Table 'orders_test'. Scan count 1, logical reads 676, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=676
+E|TPCC_nci|aggregation|cold|round 2
+Table 'orders_test'. Scan count 1, logical reads 1346, physical reads 3, page server reads 0, read-ahead reads 1342, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=1346
+E|TPCC_nci|aggregation|wup|round 2
+Table 'orders_test'. Scan count 1, logical reads 1346, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=1346
+E|TPCC_nci|aggregation|warm|round 2
+Table 'orders_test'. Scan count 1, logical reads 1346, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=1346
+E|TPCC_nci|point_lookup|cold|round 3
+Table 'orders_test'. Scan count 1, logical reads 17, physical reads 2, page server reads 0, read-ahead reads 14, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=17
+E|TPCC_nci|point_lookup|wup|round 3
+Table 'orders_test'. Scan count 1, logical reads 17, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=17
+E|TPCC_nci|point_lookup|warm|round 3
+Table 'orders_test'. Scan count 1, logical reads 17, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=17
+E|TPCC_nci|range_scan|cold|round 3
+Table 'orders_test'. Scan count 1, logical reads 676, physical reads 3, page server reads 0, read-ahead reads 673, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=676
+E|TPCC_nci|range_scan|wup|round 3
+Table 'orders_test'. Scan count 1, logical reads 676, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=676
+E|TPCC_nci|range_scan|warm|round 3
+Table 'orders_test'. Scan count 1, logical reads 676, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=676
+E|TPCC_nci|aggregation|cold|round 3
+Table 'orders_test'. Scan count 1, logical reads 1346, physical reads 3, page server reads 0, read-ahead reads 1342, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=1346
+E|TPCC_nci|aggregation|wup|round 3
+Table 'orders_test'. Scan count 1, logical reads 1346, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=1346
+E|TPCC_nci|aggregation|warm|round 3
+Table 'orders_test'. Scan count 1, logical reads 1346, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+E|qs_logical_reads=1346
+Warning: The join order has been enforced because a local join hint is used.
+db|table_name|index_name|type_desc|in_row_used_page_count|lob_used_page_count|row_count
+--|----------|----------|---------|----------------------|-------------------|---------
+TPCH_cs|lineitem|NULL|HEAP|112934|0|5999067
+TPCH_cs|lineitem|idx_columnstore|NONCLUSTERED COLUMNSTORE|0|9999|5999067
+db|table_name|state_desc|row_groups|total_rows|deleted_rows|size_pages
+--|----------|----------|----------|----------|------------|----------
+TPCH_cs|lineitem|COMPRESSED|12|5999067|0|9723
+Warning: The join order has been enforced because a local join hint is used.
+db|table_name|index_name|type_desc|in_row_used_page_count|lob_used_page_count|row_count
+--|----------|----------|---------|----------------------|-------------------|---------
+TPCC_cs|orders_test|NULL|HEAP|1228|0|300000
+TPCC_cs|orders_test|idx_columnstore|NONCLUSTERED COLUMNSTORE|0|225|300000
+db|table_name|state_desc|row_groups|total_rows|deleted_rows|size_pages
+--|----------|----------|----------|----------|------------|----------
+TPCC_cs|orders_test|COMPRESSED|1|300000|0|208
+db_name|query_name|cache|n|min_logical_reads|max_logical_reads|max_physical_reads
+-------|----------|-----|-|-----------------|-----------------|------------------
+TPCC_cs|aggregation|cold|3|376|376|107
+TPCC_cs|aggregation|warm|3|113|113|0
+TPCC_cs|point_lookup|cold|3|696|696|236
+TPCC_cs|point_lookup|warm|3|244|244|0
+TPCC_cs|range_scan|cold|3|672|672|232
+TPCC_cs|range_scan|warm|3|239|239|0
+TPCC_nci|aggregation|cold|3|1346|1346|1345
+TPCC_nci|aggregation|warm|3|1346|1346|0
+TPCC_nci|point_lookup|cold|3|17|17|16
+TPCC_nci|point_lookup|warm|3|17|17|0
+TPCC_nci|range_scan|cold|3|676|676|676
+TPCC_nci|range_scan|warm|3|676|676|0
+TPCH_cs|Q1|cold|3|17892|17892|7161
+TPCH_cs|Q1|warm|3|7239|7239|0
+TPCH_cs|Q14|cold|3|16431|16431|6748
+TPCH_cs|Q14|warm|3|6751|6751|0
+TPCH_cs|Q18|cold|3|14279|14279|5820
+TPCH_cs|Q18|warm|3|5854|5854|0
+TPCH_cs|Q3|cold|3|22380|22380|9665
+TPCH_cs|Q3|warm|3|9621|9621|0
+TPCH_cs|Q5|cold|3|13668|13668|5515
+TPCH_cs|Q5|warm|3|5543|5543|0
+TPCH_cs|Q6|cold|3|17355|17355|7133
+TPCH_cs|Q6|warm|3|7146|7146|0
+TPCH_nci|Q1|cold|3|45835|45839|45629
+TPCH_nci|Q1|warm|3|45819|45839|0
+TPCH_nci|Q14|cold|3|578|578|598
+TPCH_nci|Q14|warm|3|578|578|0
+TPCH_nci|Q18|cold|3|46674|46686|46263
+TPCH_nci|Q18|warm|3|46686|46722|0
+TPCH_nci|Q3|cold|3|40658|40796|38672
+TPCH_nci|Q3|warm|3|40710|40786|13761
+TPCH_nci|Q5|cold|3|46526|46562|46263
+TPCH_nci|Q5|warm|3|46550|46570|0
+TPCH_nci|Q6|cold|3|7362|7362|7034
+TPCH_nci|Q6|warm|3|7362|7362|0
