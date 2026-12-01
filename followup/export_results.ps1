@@ -27,6 +27,7 @@ Export-Csv-Query "x_results"        "SELECT * FROM dbo.x_results ORDER BY id"
 Export-Csv-Query "x_order"          "SELECT * FROM dbo.x_order ORDER BY run_id, round_no, position"
 Export-Csv-Query "mixed_replicates" "SELECT * FROM dbo.results WHERE test IN ('mixed5', 'mixed5_dml') ORDER BY id"
 Export-Csv-Query "mixed_keys"       "SELECT * FROM dbo.mixed_keys ORDER BY n"
+Export-Csv-Query "x_bufferlog"      "IF OBJECT_ID('dbo.x_bufferlog') IS NOT NULL SELECT * FROM dbo.x_bufferlog ORDER BY id"
 Export-Csv-Query "x_plan_operators" "SELECT * FROM dbo.x_plan_operators ORDER BY plan_id, node_id"
 
 # one .sqlplan file per captured plan
