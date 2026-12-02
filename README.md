@@ -2,8 +2,8 @@
 
 Benchmark scripts, raw measurements and analysis code for the manuscript
 
-> A. Agyapong, T. Lu: *Index Strategy Trade-offs in SQL Server: A Multi-Metric
-> Pareto Comparison on Workloads Derived from TPC-C and TPC-H* (manuscript in
+> A. Agyapong, T. Lu: *Index Strategy Trade-Offs in SQL Server: A Multi-Metric
+> Pareto Comparison on Workloads Derived From TPC-C and TPC-H* (manuscript in
 > preparation).
 
 The study compares four index strategies on Microsoft SQL Server 2025: a heap,
