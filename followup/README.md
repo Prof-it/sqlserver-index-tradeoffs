@@ -89,8 +89,23 @@ all five variants.
 
 - 30 November: SQL Server's target memory stayed at 2.6-3.2 GB; 10 of 28 rounds
   met the rule, and all variants slowed down in several rounds. Not used.
-- 1 December: run after closing other programs, with a check that at least 2 GB
-  of memory were free; all 10 rounds met the rule.
+- 1 December: two sessions, started at 22:48 and 23:03, after closing other
+  programs and with a check that at least 2 GB of memory were free. In both,
+  all 10 rounds met the rule and both copies stayed completely in the buffer
+  pool. We no longer know why the session was started a second time; nothing
+  in the first one was wrong.
 
-`analysis.py` uses the latest session (each has its own `run_id`). The earlier
-sessions stay in `x_results.csv`.
+| Session (1 December) | ci chosen | ci HASH GROUP | ci parallel preference | heap MAXDOP 1 |
+|---|---|---|---|---|
+| 22:48 | 1.45 | 0.90 | 0.94 | 2.13 |
+| 23:03 (paper, Table 5) | 1.42 | 0.88 | 0.89 | 2.07 |
+
+Ratios are GMs of the paired per-round ratios to the heap's chosen plan. Both
+sessions lead to the same conclusion: with the serial plan the optimiser
+chooses, the clustered index is 42-45% slower than the heap; with a parallel
+plan it is 6-12% faster.
+
+`analysis.py` uses the latest session (each has its own `run_id`). This rule was
+written on 30 November, before either session of 1 December was run, so that the
+re-run would replace the invalid session of that day. All sessions stay in
+`x_results.csv`.
