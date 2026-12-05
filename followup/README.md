@@ -105,7 +105,6 @@ sessions lead to the same conclusion: with the serial plan the optimiser
 chooses, the clustered index is 42-45% slower than the heap; with a parallel
 plan it is 6-12% faster.
 
-`analysis.py` uses the latest session (each has its own `run_id`). This rule was
-written on 30 November, before either session of 1 December was run, so that the
-re-run would replace the invalid session of that day. All sessions stay in
-`x_results.csv`.
+`analysis.py` uses the latest session (each has its own `run_id`), a rule
+introduced with the re-run script so that a re-run replaces an invalid session.
+All sessions stay in `x_results.csv`.
