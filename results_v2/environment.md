@@ -14,5 +14,5 @@
 | MAXDOP | 4 (database-scoped MAXDOP: 0, inherits server setting) |
 | Cost threshold for parallelism | 5 |
 | Batch mode DOP limit | 2 (Standard edition) |
-| Data generation | HammerDB, TPC-C 10 warehouses, TPC-H scale factor 1 |
+| Data generation | HammerDB 5.0, TPROC-C 10 warehouses, TPROC-H scale factor 1 |
 | Other programs | None running during measurements |
