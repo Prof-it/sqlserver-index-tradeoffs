@@ -42,7 +42,10 @@ Implements the decisions of Part B:
   B10 Follow-up measurements (followup/results_followup/x_results.csv):
       L6 plan variants in one session (review point 2a; replaces the earlier
       A9 table) and the cold/warm logical reads of the columnstore and the
-      covering index (review point 2e).
+      covering index (review point 2e). For the L6 variants the re-run
+      (test a_l6_v2) is used when present: the first 10 rounds in which all
+      five variants had zero physical reads; its buffer-pool log is
+      summarised in a9_bufferpool.csv.
 """
 
 import argparse
@@ -472,7 +475,20 @@ pd.DataFrame(b7).to_csv(OUT / "b7_mixed_vs_isolated_q1.csv", index=False)
 # ---------------------------------------------------------------------------
 # B10a: L6 plan variants, one session, 10 interleaved rounds (review point 2a)
 # ---------------------------------------------------------------------------
-a = followup[followup.test == "a_l6"]
+# The re-run (test a_l6_v2, 06_a_l6_rerun.sql) replaces the first session (a_l6), in which the
+# clustered variants had physical reads in some rounds. Only rounds in which all five variants
+# had zero physical reads are used, the first 10 of them.
+if (followup.test == "a_l6_v2").any():
+    a_all = followup[followup.test == "a_l6_v2"]
+    a_run = sorted(a_all.run_id.unique())[-1]          # the latest re-run session
+    a_all = a_all[a_all.run_id == a_run]
+    round_reads = a_all.groupby("round_no")["physical_reads"].sum()
+    accepted = sorted(round_reads[round_reads == 0].index)[:10]
+    a = a_all[a_all.round_no.isin(accepted)]
+    A_SOURCE = f"a_l6_v2 ({a_run}), {len(accepted)} accepted of {round_reads.size} rounds"
+else:
+    a = followup[followup.test == "a_l6"]
+    A_SOURCE = "a_l6 (first session, rounds with physical reads included)"
 lat6 = a.pivot(index="round_no", columns="variant", values="elapsed_ms")
 cpu6 = a.pivot(index="round_no", columns="variant", values="cpu_ms")
 VARIANTS = ["heap_chosen", "ci_chosen", "heap_maxdop1", "ci_hashgroup", "ci_parallelpref"]
@@ -488,7 +504,19 @@ for v in VARIANTS:
                        median_logical_reads=sub.logical_reads.median(),
                        max_physical_reads=sub.physical_reads.max()))
 a9_tab = pd.DataFrame(a_rows)
+a9_tab.insert(0, "source", A_SOURCE)
 a9_tab.to_csv(OUT / "a9_q18.csv", index=False)
+
+bufferlog_file = FU / "x_bufferlog.csv"
+if bufferlog_file.exists():
+    blog = load("x_bufferlog.csv", FU)
+    blog = blog[(blog.round_no > 0) & (blog.run_id == blog.run_id.max())]
+    pd.DataFrame([dict(
+        n_measurements=len(blog),
+        min_heap_pages_in_buffer=blog.heap_pages_in_buffer.min(), heap_lineitem_pages=blog.heap_lineitem_pages.max(),
+        min_ci_pages_in_buffer=blog.ci_pages_in_buffer.min(), ci_lineitem_pages=blog.ci_lineitem_pages.max(),
+        min_available_physical_mb=blog.available_physical_mb.min(), min_committed_mb=blog.committed_mb.min(),
+        committed_target_mb=blog.committed_target_mb.max())]).to_csv(OUT / "a9_bufferpool.csv", index=False)
 
 # ---------------------------------------------------------------------------
 # B10b: cold vs warm logical reads, columnstore and covering index (review point 2e)
@@ -523,7 +551,7 @@ print("\n=== B7 ===")
 print(pd.DataFrame(b7).round(3).to_string(index=False))
 print("\n=== Mixed workload, per replicate (loops 2-10) ===")
 print(mixed_rep.round(3).to_string())
-print("\n=== L6 plan variants (B10a) ===")
+print(f"\n=== L6 plan variants (B10a; source: {A_SOURCE}) ===")
 print(a9_tab.round(3).to_string(index=False))
 print("\n=== Cold vs warm logical reads (B10b) ===")
 print(e_tab.round(2).to_string(index=False))

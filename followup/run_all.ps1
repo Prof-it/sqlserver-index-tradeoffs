@@ -7,7 +7,7 @@
       .\run_all.ps1 -Steps 05                # only one step (e.g. repeat the mixed workload)
       .\run_all.ps1 -Steps export            # only export the results
 
-  Steps: 00 setup, 01 restore all, 02 test e, 03 test a, 04 test b, 05 test c, export.
+  Steps: 00 setup, 01 restore all, 02 test e, 03 test a, 04 test b, 05 test c, 06 re-run of test a, export.
   Every step writes a log file to the output folder. The script stops at the first error.
 #>
 param(
@@ -29,6 +29,7 @@ $scripts = [ordered]@{
     "03" = "03_a_l6_controls.sql"
     "04" = "04_b_dml_plans.sql"
     "05" = "05_c_mixed_replicates.sql"
+    "06" = "06_a_l6_rerun.sql"
 }
 
 foreach ($key in $scripts.Keys) {

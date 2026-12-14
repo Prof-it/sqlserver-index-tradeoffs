@@ -1,0 +1,22 @@
+Changed database context to 'BenchResults'.
+A2|memory before warm-up: 2265 MB free of 8071 MB; SQL Server target 4511 MB
+A2|round 1: physical reads 0 -> accepted (1 of 10 accepted)
+A2|round 2: physical reads 0 -> accepted (2 of 10 accepted)
+A2|round 3: physical reads 0 -> accepted (3 of 10 accepted)
+A2|round 4: physical reads 0 -> accepted (4 of 10 accepted)
+A2|round 5: physical reads 0 -> accepted (5 of 10 accepted)
+A2|round 6: physical reads 0 -> accepted (6 of 10 accepted)
+A2|round 7: physical reads 0 -> accepted (7 of 10 accepted)
+A2|round 8: physical reads 0 -> accepted (8 of 10 accepted)
+A2|round 9: physical reads 0 -> accepted (9 of 10 accepted)
+A2|round 10: physical reads 0 -> accepted (10 of 10 accepted)
+variant|n_accepted|median_elapsed_ms|min_dop|max_dop
+-------|----------|-----------------|-------|-------
+ci_hashgroup|10|980.34900000000005|4|4
+ci_parallelpref|10|990.53999999999996|4|4
+heap_chosen|10|1084.9124999999999|4|4
+ci_chosen|10|1570.1579999999999|1|1
+heap_maxdop1|10|2299.9610000000002|1|1
+min_heap_pages_in_buffer|heap_lineitem_pages|min_ci_pages_in_buffer|ci_lineitem_pages|min_available_physical_mb|min_committed_mb|committed_target_mb
+------------------------|-------------------|----------------------|-----------------|-------------------------|----------------|-------------------
+113178|112934|115804|115559|2318|2689|4608
