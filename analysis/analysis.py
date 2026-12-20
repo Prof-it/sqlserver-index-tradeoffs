@@ -34,7 +34,7 @@ Implements the decisions of Part B:
       replicate values per strategy are compared. The original single run
       (results_v2/tpch_mixed.csv) is no longer used.
   B7  Counts the rows the mixed workload deletes and compares Q1 / storage.
-  B8  Sensitivity: fronts recomputed for three tie rules (the original
+  B8  Sensitivity: fronts recomputed for three tie rules (the
       significance-only rule with 5% for storage/reads; 5% margin everywhere;
       10% margin everywhere), each with and without 1.5xIQR outlier removal.
   B9  Per-query tests: all 6 strategy pairs for every query, cache state and
@@ -71,7 +71,7 @@ ARGS = _ap.parse_args()
 
 ALPHA = 0.05
 MARGIN = ARGS.margin    # B2: one margin for all metrics
-OLD_REL_TOL = 0.05      # original rule: 5% for storage and reads only (B8 baseline)
+OLD_REL_TOL = 0.05      # significance-only rule: 5% for storage and reads only (B8 baseline)
 
 
 def load(name, folder=RES):
@@ -402,7 +402,7 @@ pd.DataFrame(front_rows).to_csv(OUT / "pareto_fronts.csv", index=False)
 # ---------------------------------------------------------------------------
 # B8 sensitivity
 # ---------------------------------------------------------------------------
-RULES = {"significance only (original)": (0.0, OLD_REL_TOL),
+RULES = {"significance only": (0.0, OLD_REL_TOL),
          "5% margin": (0.05, 0.05),
          "10% margin": (0.10, 0.10)}
 sens = []
