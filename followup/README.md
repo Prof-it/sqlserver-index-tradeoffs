@@ -98,11 +98,11 @@ all five variants.
 | Session (1 December) | ci chosen | ci HASH GROUP | ci parallel preference | heap MAXDOP 1 |
 |---|---|---|---|---|
 | 22:48 | 1.45 | 0.90 | 0.94 | 2.13 |
-| 23:03 (paper, Table 5) | 1.42 | 0.88 | 0.89 | 2.07 |
+| 23:03 (paper, Table 5) | 1.41 | 0.88 | 0.89 | 2.07 |
 
 Ratios are GMs of the paired per-round ratios to the heap's chosen plan. Both
 sessions lead to the same conclusion: with the serial plan the optimiser
-chooses, the clustered index is 42-45% slower than the heap; with a parallel
+chooses, the clustered index is 41-45% slower than the heap; with a parallel
 plan it is 6-12% faster.
 
 `analysis.py` uses the latest session (each has its own `run_id`), a rule
